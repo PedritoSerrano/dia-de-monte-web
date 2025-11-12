@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fuerza Natural - Create Account</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="login-pages2.css">
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center align-items-center min-vh-100">
+            <div class="col-12 col-md-8 col-lg-5">
+                <div class="logo-container">
+                    <img src="/assets/logoFuerzaNatural.png" alt="Fuerza Natural" class="img-fluid mb-3">
+                </div>
+
+                <div class="form-container">
+                    <h2 class="text-center mb-3">Create Account</h2>
+
+                    <div class="text-center mb-4">
+                        <span class="text-muted">Already have an account? </span>
+                        <a href="#" class="link-custom">Login in</a>
+                    </div>
+
+                    <!-- Tabs -->
+                    <div class="tab-buttons">
+                        <button class="tab-btn active">
+                            <i class="bi bi-person-fill"></i> Candidate
+                        </button>
+                        <button class="tab-btn">
+                            <i class="bi bi-building"></i> Employers
+                        </button>
+                    </div>
+
+                    <form>
+                        <!-- Name Fields -->
+                        <div class="form-row">
+                            <div>
+                                <input type="text" class="form-control" placeholder="First Name">
+                            </div>
+                            <div>
+                                <input type="text" class="form-control" placeholder="Last Name">
+                            </div>
+                        </div>
+
+                        <!-- Email -->
+                        <div class="mb-3">
+                            <input type="email" class="form-control" placeholder="Email address">
+                        </div>
+
+                        <!-- Password -->
+                        <div class="mb-3 position-relative">
+                            <input type="password" class="form-control" id="password" placeholder="Password">
+                            <i class="bi bi-eye-slash password-toggle"></i>
+                        </div>
+
+                        <!-- Confirm Password -->
+                        <div class="mb-3 position-relative">
+                            <input type="password" class="form-control" id="confirmPassword" placeholder="Confirm Password">
+                            <i class="bi bi-eye-slash password-toggle"></i>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" class="btn btn-primary-custom w-100 mb-3">
+                            Sign In →
+                        </button>
+
+                        <!-- Divider -->
+                        <div class="divider">or</div>
+
+                        <!-- Social Login Buttons -->
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <button type="button" class="social-btn">
+                                    <img src="/assets/logoGoogle.png" alt="Google">
+                                    <span>Log in with Google</span>
+                                </button>
+                            </div>
+                            <div class="col-6">
+                                <button type="button" class="social-btn">
+                                    <img src="/assets/logoFacebook.png" alt="Facebook">
+                                    <span>Log in with Facebook</span>
+                                </button>
+                            </div>
+                            <div class="col-6">
+                                <button type="button" class="social-btn">
+                                    <img src="/assets/logoLinkedin.png" alt="LinkedIn">
+                                    <span>Log in with LinkedIn</span>
+                                </button>
+                            </div>
+                            <div class="col-6">
+                                <button type="button" class="social-btn">
+                                    <img src="/assets/logoGithub.png" alt="GitHub">
+                                    <span>Log in with GitHub</span>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
