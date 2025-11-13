@@ -7,6 +7,11 @@ import { LoginPages5 } from './pages/login/login-pages5/login-pages5';
 import { LoginPages6 } from './pages/login/login-pages6/login-pages6';
 import { LoginPages7 } from './pages/login/login-pages7/login-pages7';
 import { LoginPages8 } from './pages/login/login-pages8/login-pages8';
+import { DashboardPage } from './pages/dashboard/dashboard-page/dashboard-page';
+import { GestionFincas } from './pages/gestion/gestion-fincas/gestion-fincas';
+import { Reserva } from './pages/reservas/reserva/reserva';
+import { UsersPage } from './pages/users/users-page/users-page';
+import { NuevaFinca } from './pages/gestion/nueva-finca/nueva-finca';
 
 export const routes: Routes = [
     {
@@ -41,5 +46,25 @@ export const routes: Routes = [
     {
         path: 'reset-successful',
         component: LoginPages8
+    },
+    {
+        path: 'dashboard',
+        component: DashboardPage
+    },
+    {
+        path: 'gestion-fincas',
+        component: GestionFincas
+    },
+    {
+        path: 'reservas',
+        component: Reserva
+    },
+    {
+        path: 'usuarios',
+        component: UsersPage
+    },
+    {
+        path: 'nueva-finca',
+        component: NuevaFinca
     }
 ];

@@ -1,1 +1,161 @@
-<p>dashboard-page works!</p>
+<div class="dashboard-container">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="logo">
+      <img src="assets/logoFuerzaNatural.png" class="logo-image" alt="Fuerza Natural">
+    </div>
+    
+    <nav class="nav-menu">
+      <a href="dashboard" class="nav-item active">
+        <i class="bi bi-house"></i>
+        Dashboard
+      </a>
+      <a href="gestion-fincas" class="nav-item">
+        <i class="bi bi-tree"></i>
+        Gestión de Fincas
+      </a>
+      <a href="reservas" class="nav-item">
+        <i class="bi bi-calendar"></i>
+        Reservas
+      </a>
+      <a href="usuarios" class="nav-item">
+        <i class="bi bi-people"></i>
+        Usuarios
+      </a>
+    </nav>
+
+    <div class="user-profile">
+      <div class="avatar">A</div>
+      <div class="user-info">
+        <div class="user-name">Admin</div>
+        <div class="user-role">Administrador</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <header class="page-header">
+      <h1>Dashboard</h1>
+    </header>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-header">
+          <span class="stat-label">Total Fincas</span>
+          <span class="stat-icon green">🏔️</span>
+        </div>
+        <div class="stat-value">47</div>
+        <div class="stat-change positive">+3 más este mes</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-header">
+          <span class="stat-label">Reservas Activas</span>
+          <span class="stat-icon blue">📅</span>
+        </div>
+        <div class="stat-value">156</div>
+        <div class="stat-change positive">+16% vs mes anterior</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-header">
+          <span class="stat-label">Usuarios Registrados</span>
+          <span class="stat-icon purple">👥</span>
+        </div>
+        <div class="stat-value">2,341</div>
+        <div class="stat-change positive">+189 nuevos este mes</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-header">
+          <span class="stat-label">Ingresos Mes</span>
+          <span class="stat-icon green-money">💰</span>
+        </div>
+        <div class="stat-value">€45,230</div>
+        <div class="stat-change positive">+8.3% vs mes anterior</div>
+      </div>
+    </div>
+
+    <!-- Content Grid -->
+    <div class="content-grid">
+      <!-- Reservas Recientes -->
+      <div class="card">
+        <h2 class="card-title">Reservas Recientes</h2>
+        <div class="reserva-item">
+          <div class="reserva-info">
+            <div class="reserva-name">El Robledal</div>
+            <div class="reserva-details">Montería - Juan Pérez</div>
+            <div class="reserva-date">2025-10-15</div>
+          </div>
+          <div class="reserva-right">
+            <div class="reserva-price">€450</div>
+            <span class="badge badge-confirmed">Confirmada</span>
+          </div>
+        </div>
+
+        <div class="reserva-item">
+          <div class="reserva-info">
+            <div class="reserva-name">Sierra Verde</div>
+            <div class="reserva-details">Rececho - Carlos Ruiz</div>
+            <div class="reserva-date">2024-10-18</div>
+          </div>
+          <div class="reserva-right">
+            <div class="reserva-price">€320</div>
+            <span class="badge badge-pending">Pendiente</span>
+          </div>
+        </div>
+
+        <div class="reserva-item">
+          <div class="reserva-info">
+            <div class="reserva-name">Monte Alto</div>
+            <div class="reserva-details">Visita Guiada - Ana García</div>
+            <div class="reserva-date">2025-10-20</div>
+          </div>
+          <div class="reserva-right">
+            <div class="reserva-price">€80</div>
+            <span class="badge badge-confirmed">Confirmada</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fincas Más Populares -->
+      <div class="card">
+        <h2 class="card-title">Fincas Más Populares</h2>
+        <div class="finca-item">
+          <div class="finca-info">
+            <div class="finca-name">El Robledal</div>
+            <div class="finca-stats">
+              <span>23 reservas</span>
+              <span class="rating">⭐ 4.8</span>
+            </div>
+          </div>
+          <div class="finca-revenue">€8,450</div>
+        </div>
+
+        <div class="finca-item">
+          <div class="finca-info">
+            <div class="finca-name">Sierra Verde</div>
+            <div class="finca-stats">
+              <span>19 reservas</span>
+              <span class="rating">⭐ 4.6</span>
+            </div>
+          </div>
+          <div class="finca-revenue">€6,890</div>
+        </div>
+
+        <div class="finca-item">
+          <div class="finca-info">
+            <div class="finca-name">Monte Alto</div>
+            <div class="finca-stats">
+              <span>15 reservas</span>
+              <span class="rating">⭐ 4.7</span>
+            </div>
+          </div>
+          <div class="finca-revenue">€5,220</div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>

@@ -1,0 +1,277 @@
+<div class="dashboard-container">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="logo">
+      <img src="assets/logoFuerzaNatural.png" alt="Fuerza Natural">
+    </div>
+    
+    <nav class="nav-menu">
+      <a href="dashboard" class="nav-item">
+        <i class="bi bi-house"></i>
+        Dashboard
+      </a>
+      <a href="gestion-fincas" class="nav-item">
+        <i class="bi bi-tree"></i>
+        Gestión de Fincas
+      </a>
+      <a href="reservas" class="nav-item active">
+        <i class="bi bi-calendar"></i>
+        Reservas
+      </a>
+      <a href="usuarios" class="nav-item">
+        <i class="bi bi-people"></i>
+        Usuarios
+      </a>
+    </nav>
+
+    <div class="user-profile">
+      <div class="avatar">A</div>
+      <div class="user-info">
+        <div class="user-name">Admin</div>
+        <div class="user-role">Administrador</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <header class="page-header">
+      <div>
+        <h1>Gestión de Reservas</h1>
+        <p class="subtitle">Administra todas las reservas de la plataforma</p>
+      </div>
+    </header>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-header">
+          <span class="stat-label">Total Reservas</span>
+          <span class="stat-icon blue">📅</span>
+        </div>
+        <div class="stat-value">5</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-header">
+          <span class="stat-label">Confirmadas</span>
+          <span class="stat-icon green">✓</span>
+        </div>
+        <div class="stat-value green-text">2</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-header">
+          <span class="stat-label">Pendientes</span>
+          <span class="stat-icon yellow">⏱</span>
+        </div>
+        <div class="stat-value yellow-text">2</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-header">
+          <span class="stat-label">Ingresos</span>
+          <span class="stat-icon green-money">💰</span>
+        </div>
+        <div class="stat-value green-text">€3920</div>
+      </div>
+    </div>
+
+    <!-- Search and Filter -->
+    <div class="search-filter-bar">
+      <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input type="text" placeholder="Buscar por ID, finca o usuario...">
+      </div>
+      <select class="filter-select">
+        <option>Todos los estados</option>
+        <option>Confirmada</option>
+        <option>Pendiente</option>
+        <option>Cancelada</option>
+      </select>
+    </div>
+
+    <!-- Reservas Table -->
+    <div class="card">
+      <h2 class="card-title">Lista de Reservas</h2>
+      
+      <div class="table-container">
+        <table class="reservas-table">
+          <thead>
+            <tr>
+              <th>ID Reserva</th>
+              <th>Finca</th>
+              <th>Usuario</th>
+              <th>Tipo</th>
+              <th>Fecha Actividad</th>
+              <th>Participantes</th>
+              <th>Total</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>R001</strong></td>
+              <td>
+                <div class="finca-cell">
+                  <span class="finca-icon">🏔️</span>
+                  <span>El Robledal</span>
+                </div>
+              </td>
+              <td>
+                <div class="user-cell">
+                  <span class="user-icon">👤</span>
+                  <div>
+                    <div class="user-name">Juan Pérez</div>
+                    <div class="user-email">juan.perez@email.com</div>
+                  </div>
+                </div>
+              </td>
+              <td>Montería</td>
+              <td>2024-10-15</td>
+              <td class="text-center">8</td>
+              <td><strong>€3600</strong></td>
+              <td>
+                <span class="badge badge-confirmed">✓ Confirmada</span>
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <button class="btn-action-small btn-view">Ver</button>
+                </div>
+              </td>
+            </tr>
+
+            <tr>
+              <td><strong>R002</strong></td>
+              <td>
+                <div class="finca-cell">
+                  <span class="finca-icon">🏔️</span>
+                  <span>Sierra Verde</span>
+                </div>
+              </td>
+              <td>
+                <div class="user-cell">
+                  <span class="user-icon">👤</span>
+                  <div>
+                    <div class="user-name">Carlos Ruiz</div>
+                    <div class="user-email">carlos.ruiz@email.com</div>
+                  </div>
+                </div>
+              </td>
+              <td>Rececho</td>
+              <td>2024-10-18</td>
+              <td class="text-center">2</td>
+              <td><strong>€640</strong></td>
+              <td>
+                <span class="badge badge-pending">⏱ Pendiente</span>
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <button class="btn-action-small btn-view">Ver</button>
+                  <button class="btn-action-small btn-approve">Aprobar</button>
+                  <button class="btn-action-small btn-reject">Rechazar</button>
+                </div>
+              </td>
+            </tr>
+
+            <tr>
+              <td><strong>R003</strong></td>
+              <td>
+                <div class="finca-cell">
+                  <span class="finca-icon">🏔️</span>
+                  <span>Monte Alto</span>
+                </div>
+              </td>
+              <td>
+                <div class="user-cell">
+                  <span class="user-icon">👤</span>
+                  <div>
+                    <div class="user-name">Ana García</div>
+                    <div class="user-email">ana.garcia@email.com</div>
+                  </div>
+                </div>
+              </td>
+              <td>Visita Guiada</td>
+              <td>2024-10-20</td>
+              <td class="text-center">4</td>
+              <td><strong>€320</strong></td>
+              <td>
+                <span class="badge badge-confirmed">✓ Confirmada</span>
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <button class="btn-action-small btn-view">Ver</button>
+                </div>
+              </td>
+            </tr>
+
+            <tr>
+              <td><strong>R004</strong></td>
+              <td>
+                <div class="finca-cell">
+                  <span class="finca-icon">🏔️</span>
+                  <span>Dehesa Real</span>
+                </div>
+              </td>
+              <td>
+                <div class="user-cell">
+                  <span class="user-icon">👤</span>
+                  <div>
+                    <div class="user-name">Miguel Torres</div>
+                    <div class="user-email">miguel.torres@email.com</div>
+                  </div>
+                </div>
+              </td>
+              <td>Montería</td>
+              <td>2024-10-25</td>
+              <td class="text-center">12</td>
+              <td><strong>€6960</strong></td>
+              <td>
+                <span class="badge badge-cancelled">✗ Cancelada</span>
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <button class="btn-action-small btn-view">Ver</button>
+                </div>
+              </td>
+            </tr>
+
+            <tr>
+              <td><strong>R005</strong></td>
+              <td>
+                <div class="finca-cell">
+                  <span class="finca-icon">🏔️</span>
+                  <span>El Robledal</span>
+                </div>
+              </td>
+              <td>
+                <div class="user-cell">
+                  <span class="user-icon">👤</span>
+                  <div>
+                    <div class="user-name">Laura Sánchez</div>
+                    <div class="user-email">laura.sanchez@email.com</div>
+                  </div>
+                </div>
+              </td>
+              <td>Rececho</td>
+              <td>2024-11-02</td>
+              <td class="text-center">3</td>
+              <td><strong>€1350</strong></td>
+              <td>
+                <span class="badge badge-pending">⏱ Pendiente</span>
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <button class="btn-action-small btn-view">Ver</button>
+                  <button class="btn-action-small btn-approve">Aprobar</button>
+                  <button class="btn-action-small btn-reject">Rechazar</button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
