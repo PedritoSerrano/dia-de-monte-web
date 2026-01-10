@@ -1,0 +1,34 @@
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
+import { Evento } from '../models/evento.model';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class EventoService {
+  private apiUrl = `${environment.apiUrl}/Evento`;
+
+  constructor(private http: HttpClient) {}
+
+  getAll(): Observable<Evento[]> {
+    return this.http.get<Evento[]>(this.apiUrl);
+  }
+
+  getById(id: number): Observable<Evento> {
+    return this.http.get<Evento>(`${this.apiUrl}/${id}`);
+  }
+
+  create(data: Evento): Observable<Evento> {
+    return this.http.post<Evento>(this.apiUrl, data);
+  }
+
+  update(id: number, data: Evento): Observable<Evento> {
+    return this.http.put<Evento>(`${this.apiUrl}/${id}`, data);
+  }
+
+  delete(id: number): Observable<any> {
+    return this.http.delete(`${this.apiUrl}/${id}`);
+  }
+}
