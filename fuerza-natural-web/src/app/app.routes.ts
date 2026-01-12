@@ -9,7 +9,7 @@ import { LoginPages7 } from './pages/login/login-pages7/login-pages7';
 import { LoginPages8 } from './pages/login/login-pages8/login-pages8';
 import { DashboardPage } from './pages/dashboard/dashboard-page/dashboard-page';
 import { GestionFincas } from './pages/gestion/gestion-fincas/gestion-fincas';
-import { Reserva } from './pages/reservas/reserva/reserva';
+import { ReservaComponent } from './pages/reservas/reserva/reserva';
 import { UsersPage } from './pages/users/users-page/users-page';
 import { NuevaFinca } from './pages/gestion/nueva-finca/nueva-finca';
 
@@ -57,7 +57,7 @@ export const routes: Routes = [
     },
     {
         path: 'reservas',
-        component: Reserva
+        component: ReservaComponent
     },
     {
         path: 'usuarios',
