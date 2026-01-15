@@ -49,7 +49,7 @@
           <span class="stat-label">Total Reservas</span>
           <span class="stat-icon blue">📅</span>
         </div>
-        <div class="stat-value">5</div>
+        <div class="stat-value">{{ totalReservas }}</div>
       </div>
 
       <div class="stat-card">
@@ -57,7 +57,7 @@
           <span class="stat-label">Confirmadas</span>
           <span class="stat-icon green">✓</span>
         </div>
-        <div class="stat-value green-text">2</div>
+        <div class="stat-value green-text">{{ reservasConfirmadas }}</div>
       </div>
 
       <div class="stat-card">
@@ -65,7 +65,7 @@
           <span class="stat-label">Pendientes</span>
           <span class="stat-icon yellow">⏱</span>
         </div>
-        <div class="stat-value yellow-text">2</div>
+        <div class="stat-value yellow-text">{{ reservasPendientes }}</div>
       </div>
 
       <div class="stat-card">
@@ -73,7 +73,7 @@
           <span class="stat-label">Ingresos</span>
           <span class="stat-icon green-money">💰</span>
         </div>
-        <div class="stat-value green-text">€3920</div>
+        <div class="stat-value green-text">€{{ totalIngresos }}</div>
       </div>
     </div>
 
@@ -81,13 +81,13 @@
     <div class="search-filter-bar">
       <div class="search-box">
         <i class="bi bi-search"></i>
-        <input type="text" placeholder="Buscar por ID, finca o usuario...">
+        <input type="text" placeholder="Buscar por ID, finca o usuario..." [(ngModel)]="filtroTexto">
       </div>
-      <select class="filter-select">
-        <option>Todos los estados</option>
-        <option>Confirmada</option>
-        <option>Pendiente</option>
-        <option>Cancelada</option>
+      <select class="filter-select" [(ngModel)]="filtroEstado">
+        <option value="">Todos los estados</option>
+        <option value="confirmada">Confirmada</option>
+        <option value="pendiente">Pendiente</option>
+        <option value="cancelada">Cancelada</option>
       </select>
     </div>
 
@@ -95,183 +95,89 @@
     <div class="card">
       <h2 class="card-title">Lista de Reservas</h2>
       
-      <div class="table-container">
-        <table class="reservas-table">
-          <thead>
-            <tr>
-              <th>ID Reserva</th>
-              <th>Finca</th>
-              <th>Usuario</th>
-              <th>Tipo</th>
-              <th>Fecha Actividad</th>
-              <th>Participantes</th>
-              <th>Total</th>
-              <th>Estado</th>
-              <th>Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>R001</strong></td>
-              <td>
-                <div class="finca-cell">
-                  <span class="finca-icon">🏔️</span>
-                  <span>El Robledal</span>
-                </div>
-              </td>
-              <td>
-                <div class="user-cell">
-                  <span class="user-icon">👤</span>
-                  <div>
-                    <div class="user-name">Juan Pérez</div>
-                    <div class="user-email">juan.perez@email.com</div>
-                  </div>
-                </div>
-              </td>
-              <td>Montería</td>
-              <td>2024-10-15</td>
-              <td class="text-center">8</td>
-              <td><strong>€3600</strong></td>
-              <td>
-                <span class="badge badge-confirmed">✓ Confirmada</span>
-              </td>
-              <td>
-                <div class="action-buttons">
-                  <button class="btn-action-small btn-view">Ver</button>
-                </div>
-              </td>
-            </tr>
-
-            <tr>
-              <td><strong>R002</strong></td>
-              <td>
-                <div class="finca-cell">
-                  <span class="finca-icon">🏔️</span>
-                  <span>Sierra Verde</span>
-                </div>
-              </td>
-              <td>
-                <div class="user-cell">
-                  <span class="user-icon">👤</span>
-                  <div>
-                    <div class="user-name">Carlos Ruiz</div>
-                    <div class="user-email">carlos.ruiz@email.com</div>
-                  </div>
-                </div>
-              </td>
-              <td>Rececho</td>
-              <td>2024-10-18</td>
-              <td class="text-center">2</td>
-              <td><strong>€640</strong></td>
-              <td>
-                <span class="badge badge-pending">⏱ Pendiente</span>
-              </td>
-              <td>
-                <div class="action-buttons">
-                  <button class="btn-action-small btn-view">Ver</button>
-                  <button class="btn-action-small btn-approve">Aprobar</button>
-                  <button class="btn-action-small btn-reject">Rechazar</button>
-                </div>
-              </td>
-            </tr>
-
-            <tr>
-              <td><strong>R003</strong></td>
-              <td>
-                <div class="finca-cell">
-                  <span class="finca-icon">🏔️</span>
-                  <span>Monte Alto</span>
-                </div>
-              </td>
-              <td>
-                <div class="user-cell">
-                  <span class="user-icon">👤</span>
-                  <div>
-                    <div class="user-name">Ana García</div>
-                    <div class="user-email">ana.garcia@email.com</div>
-                  </div>
-                </div>
-              </td>
-              <td>Visita Guiada</td>
-              <td>2024-10-20</td>
-              <td class="text-center">4</td>
-              <td><strong>€320</strong></td>
-              <td>
-                <span class="badge badge-confirmed">✓ Confirmada</span>
-              </td>
-              <td>
-                <div class="action-buttons">
-                  <button class="btn-action-small btn-view">Ver</button>
-                </div>
-              </td>
-            </tr>
-
-            <tr>
-              <td><strong>R004</strong></td>
-              <td>
-                <div class="finca-cell">
-                  <span class="finca-icon">🏔️</span>
-                  <span>Dehesa Real</span>
-                </div>
-              </td>
-              <td>
-                <div class="user-cell">
-                  <span class="user-icon">👤</span>
-                  <div>
-                    <div class="user-name">Miguel Torres</div>
-                    <div class="user-email">miguel.torres@email.com</div>
-                  </div>
-                </div>
-              </td>
-              <td>Montería</td>
-              <td>2024-10-25</td>
-              <td class="text-center">12</td>
-              <td><strong>€6960</strong></td>
-              <td>
-                <span class="badge badge-cancelled">✗ Cancelada</span>
-              </td>
-              <td>
-                <div class="action-buttons">
-                  <button class="btn-action-small btn-view">Ver</button>
-                </div>
-              </td>
-            </tr>
-
-            <tr>
-              <td><strong>R005</strong></td>
-              <td>
-                <div class="finca-cell">
-                  <span class="finca-icon">🏔️</span>
-                  <span>El Robledal</span>
-                </div>
-              </td>
-              <td>
-                <div class="user-cell">
-                  <span class="user-icon">👤</span>
-                  <div>
-                    <div class="user-name">Laura Sánchez</div>
-                    <div class="user-email">laura.sanchez@email.com</div>
-                  </div>
-                </div>
-              </td>
-              <td>Rececho</td>
-              <td>2024-11-02</td>
-              <td class="text-center">3</td>
-              <td><strong>€1350</strong></td>
-              <td>
-                <span class="badge badge-pending">⏱ Pendiente</span>
-              </td>
-              <td>
-                <div class="action-buttons">
-                  <button class="btn-action-small btn-view">Ver</button>
-                  <button class="btn-action-small btn-approve">Aprobar</button>
-                  <button class="btn-action-small btn-reject">Rechazar</button>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      @if (loading) {
+        <div class="loading-message">Cargando reservas...</div>
+      }
+      @if (error) {
+        <div class="error-message">{{ error }}</div>
+      }
+      
+      @if (!loading && !error) {
+        <div class="table-container">
+          <table class="reservas-table">
+            <thead>
+              <tr>
+                <th>ID Reserva</th>
+                <th>Finca</th>
+                <th>Usuario</th>
+                <th>Tipo</th>
+                <th>Fecha Actividad</th>
+                <th>Participantes</th>
+                <th>Total</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (reserva of reservasFiltradas; track reserva.id) {
+                <tr>
+                  <td><strong>R{{ reserva.id || '000' | number: '3.0-0' }}</strong></td>
+                  <td>
+                    <div class="finca-cell">
+                      <span class="finca-icon">🏔️</span>
+                      <span>{{ obtenerNombreEvento(reserva.id_evento) }}</span>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="user-cell">
+                      <span class="user-icon">👤</span>
+                      <div>
+                        <div class="user-name">Usuario #{{ reserva.id_usuario }}</div>
+                        <div class="user-email">-</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>{{ obtenerTipoEvento(reserva.id_evento) | titlecase }}</td>
+                  <td>{{ obtenerFechaEvento(reserva.id_evento) | date: 'yyyy-MM-dd' }}</td>
+                  <td class="text-center">{{ obtenerPlazasEvento(reserva.id_evento) }}</td>
+                  <td><strong>€{{ obtenerPrecioEvento(reserva.id_evento) }}</strong></td>
+                  <td>
+                    <span class="badge" [ngClass]="{
+                      'badge-confirmed': reserva.estado === 'confirmada',
+                      'badge-pending': reserva.estado === 'pendiente',
+                      'badge-cancelled': reserva.estado === 'cancelada'
+                    }">
+                      @if (reserva.estado === 'confirmada') {
+                        <span>✓</span>
+                      }
+                      @if (reserva.estado === 'pendiente') {
+                        <span>⏱</span>
+                      }
+                      @if (reserva.estado === 'cancelada') {
+                        <span>✗</span>
+                      }
+                      {{ reserva.estado | titlecase }}
+                    </span>
+                  </td>
+                  <td>
+                    <div class="action-buttons">
+                      <button class="btn-action-small btn-view" (click)="verDetalle(reserva.id!)">Ver</button>
+                      @if (reserva.estado === 'pendiente') {
+                        <button class="btn-action-small btn-approve" (click)="cambiarEstado(reserva.id!, 'confirmada')">Aprobar</button>
+                        <button class="btn-action-small btn-reject" (click)="cambiarEstado(reserva.id!, 'cancelada')">Rechazar</button>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="9" style="text-align: center; padding: 20px;">No se encontraron reservas</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
     </div>
   </main>
 </div>

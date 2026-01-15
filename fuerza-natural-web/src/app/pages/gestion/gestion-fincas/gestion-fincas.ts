@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { FincaService } from '../../../services/finca.services';
 import { ValoracionService } from '../../../services/valoracion.services';
 import { Finca } from '../../../models/finca';
@@ -7,7 +8,7 @@ import { Valoracion } from '../../../models/valoracion';
 
 @Component({
   selector: 'app-gestion-fincas',
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './gestion-fincas.html',
   styleUrl: './gestion-fincas.css',
 })
@@ -17,6 +18,8 @@ export class GestionFincas implements OnInit {
   fincaSeleccionada: Finca | null = null;
   loading = false;
   error: string | null = null;
+  filtroTexto = '';
+  filtroEstado = '';
 
   constructor(
     private fincaService: FincaService,
@@ -26,6 +29,18 @@ export class GestionFincas implements OnInit {
   ngOnInit(): void {
     this.cargarFincas();
     this.cargarValoraciones();
+  }
+
+  get fincasFiltradas(): Finca[] {
+    return this.fincas.filter(f => {
+      const matchTexto = !this.filtroTexto || 
+        f.nombre.toLowerCase().includes(this.filtroTexto.toLowerCase()) ||
+        f.ubicacion.toLowerCase().includes(this.filtroTexto.toLowerCase());
+      
+      const matchEstado = !this.filtroEstado || f.estado === this.filtroEstado;
+      
+      return matchTexto && matchEstado;
+    });
   }
 
   cargarFincas(): void {
@@ -98,7 +113,7 @@ export class GestionFincas implements OnInit {
     const valoracionesFinca = this.valoraciones.filter(v => v.id === fincaId);
     if (valoracionesFinca.length === 0) return 0;
     
-    const suma = valoracionesFinca.reduce((acc, v) => acc + v.puntuación, 0);
+    const suma = valoracionesFinca.reduce((acc, v) => acc + v.puntuacion, 0);
     return suma / valoracionesFinca.length;
   }
 

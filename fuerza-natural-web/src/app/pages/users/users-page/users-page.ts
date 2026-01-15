@@ -1,11 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { UsuarioService } from '../../../services/usuario.services';
 import { Usuario } from '../../../models/usuario';
 
 @Component({
   selector: 'app-users-page',
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './users-page.html',
   styleUrl: './users-page.css',
 })
@@ -14,11 +15,52 @@ export class UsersPage implements OnInit {
   usuarioSeleccionado: Usuario | null = null;
   loading = false;
   error: string | null = null;
+  filtroTexto = '';
+  filtroTipo = '';
 
   constructor(private usuarioService: UsuarioService) {}
 
   ngOnInit(): void {
     this.cargarUsuarios();
+  }
+
+  get totalUsuarios(): number {
+    return this.usuarios.length;
+  }
+
+  get usuariosActivos(): number {
+    return this.usuarios.filter(u => u.estado === 'activo').length;
+  }
+
+  get propietarios(): number {
+    return this.usuarios.filter(u => u.tipo === 'propietario').length;
+  }
+
+  get cazadores(): number {
+    return this.usuarios.filter(u => u.tipo === 'cazador').length;
+  }
+
+  get usuariosFiltrados(): Usuario[] {
+    return this.usuarios.filter(u => {
+      const matchTexto = !this.filtroTexto || 
+        u.nombre.toLowerCase().includes(this.filtroTexto.toLowerCase()) ||
+        u.apellidos.toLowerCase().includes(this.filtroTexto.toLowerCase()) ||
+        u.email.toLowerCase().includes(this.filtroTexto.toLowerCase());
+      
+      const matchTipo = !this.filtroTipo || u.tipo === this.filtroTipo;
+      
+      return matchTexto && matchTipo;
+    });
+  }
+
+  getInitials(nombre: string, apellidos: string): string {
+    return (nombre[0] + (apellidos ? apellidos[0] : '')).toUpperCase();
+  }
+
+  getCalificacionPromedio(usuario: Usuario): number {
+    // Por ahora retornamos un valor simulado
+    // Aquí podrías llamar a un servicio de valoraciones
+    return Math.random() * 1.5 + 3.5;
   }
 
   cargarUsuarios(): void {

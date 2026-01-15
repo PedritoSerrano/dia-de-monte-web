@@ -47,160 +47,79 @@
     <div class="search-filter-bar">
       <div class="search-box">
         <i class="bi bi-search"></i>
-        <input type="text" placeholder="Buscar fincas por nombre, ubicación o propietario...">
+        <input type="text" placeholder="Buscar fincas por nombre, ubicación o propietario..." [(ngModel)]="filtroTexto">
       </div>
-      <select class="filter-select">
-        <option>Filtrar por estado</option>
-        <option>Activa</option>
-        <option>Pendiente</option>
-        <option>Inactiva</option>
+      <select class="filter-select" [(ngModel)]="filtroEstado">
+        <option value="">Filtrar por estado</option>
+        <option value="activa">Activa</option>
+        <option value="pendiente">Pendiente</option>
+        <option value="inactiva">Inactiva</option>
       </select>
     </div>
 
     <!-- Fincas Grid -->
-    <div class="fincas-grid">
-      <!-- Finca Card 1 -->
-      <div class="finca-card">
-        <div class="finca-image">
-          <img src="assets/finca1.jpg" alt="El Robledal">
-        </div>
-        <div class="finca-content">
-          <div class="finca-header">
-            <h3>El Robledal</h3>
-            <span class="badge-status active">Activa</span>
-          </div>
-          <p class="finca-location">📍 Toledo, España</p>
-          
-          <div class="finca-details">
-            <div class="detail-row">
-              <span class="detail-label">Propietario:</span>
-              <span class="detail-value">Miguel Santos</span>
+    @if (loading) {
+      <div class="loading-message">Cargando fincas...</div>
+    }
+    @if (error) {
+      <div class="error-message">{{ error }}</div>
+    }
+    
+    @if (!loading && !error) {
+      <div class="fincas-grid">
+        <!-- Finca Card Loop -->
+        @for (finca of fincasFiltradas; track finca.id) {
+          <div class="finca-card">
+            <div class="finca-image">
+              <img [src]="finca.imagen || 'assets/finca-default.jpg'" [alt]="finca.nombre">
             </div>
-            <div class="detail-row">
-              <span class="detail-label">Hectáreas:</span>
-              <span class="detail-value">450 ha</span>
-            </div>
-            <div class="detail-row">
-              <span class="detail-label">Calificación:</span>
-              <span class="detail-value">⭐ 4.8</span>
-            </div>
-            <div class="detail-row">
-              <span class="detail-label">Reservas:</span>
-              <span class="detail-value">23</span>
-            </div>
-            <div class="detail-row">
-              <span class="detail-label">Precio base:</span>
-              <span class="detail-value price">€450</span>
-            </div>
-          </div>
+            <div class="finca-content">
+              <div class="finca-header">
+                <h3>{{ finca.nombre }}</h3>
+                <span class="badge-status" [ngClass]="finca.estado">{{ finca.estado | titlecase }}</span>
+              </div>
+              <p class="finca-location">📍 {{ finca.ubicacion }}</p>
+              
+              <div class="finca-details">
+                <div class="detail-row">
+                  <span class="detail-label">Propietario:</span>
+                  <span class="detail-value">Propietario #{{ finca.id_propietario }}</span>
+                </div>
+                <div class="detail-row">
+                  <span class="detail-label">Hectáreas:</span>
+                  <span class="detail-value">{{ finca.extension }} ha</span>
+                </div>
+                <div class="detail-row">
+                  <span class="detail-label">Calificación:</span>
+                  <span class="detail-value">⭐ {{ obtenerValoracionPromedio(finca.id!) | number: '1.1-1' }}</span>
+                </div>
+                <div class="detail-row">
+                  <span class="detail-label">Reservas:</span>
+                  <span class="detail-value">{{ obtenerCantidadValoraciones(finca.id!) }}</span>
+                </div>
+                <div class="detail-row">
+                  <span class="detail-label">Precio base:</span>
+                  <span class="detail-value price">€-</span>
+                </div>
+              </div>
 
-          <div class="finca-tags">
-            <span class="tag">Montería</span>
-            <span class="tag">Rececho</span>
-          </div>
+              <div class="finca-tags">
+                <span class="tag">{{ finca.descripcion || 'Sin descripción' }}</span>
+              </div>
 
-          <div class="finca-actions">
-            <button class="btn-action btn-view"><i class="bi bi-eye"></i> Ver</button>
-            <button class="btn-action btn-edit"><i class="bi bi-pencil"></i> Editar</button>
-            <button class="btn-action btn-delete"><i class="bi bi-trash"></i></button>
+              <div class="finca-actions">
+                <button class="btn-action btn-view" (click)="verDetalle(finca.id!)"><i class="bi bi-eye"></i> Ver</button>
+                <button class="btn-action btn-edit"><i class="bi bi-pencil"></i> Editar</button>
+                <button class="btn-action btn-delete" (click)="eliminarFinca(finca.id!)"><i class="bi bi-trash"></i></button>
+              </div>
+            </div>
           </div>
-        </div>
+        } @empty {
+          <div style="grid-column: 1/-1; text-align: center; padding: 40px;">
+            No se encontraron fincas
+          </div>
+        }
       </div>
-
-      <!-- Finca Card 2 -->
-      <div class="finca-card">
-        <div class="finca-image">
-          <img src="assets/finca2.jpg" alt="Sierra Verde">
-        </div>
-        <div class="finca-content">
-          <div class="finca-header">
-            <h3>Sierra Verde</h3>
-            <span class="badge-status active">Activa</span>
-          </div>
-          <p class="finca-location">📍 Cáceres, España</p>
-          
-          <div class="finca-details">
-            <div class="detail-row">
-              <span class="detail-label">Propietario:</span>
-              <span class="detail-value">Carmen López</span>
-            </div>
-            <div class="detail-row">
-              <span class="detail-label">Hectáreas:</span>
-              <span class="detail-value">280 ha</span>
-            </div>
-            <div class="detail-row">
-              <span class="detail-label">Calificación:</span>
-              <span class="detail-value">⭐ 4.6</span>
-            </div>
-            <div class="detail-row">
-              <span class="detail-label">Reservas:</span>
-              <span class="detail-value">19</span>
-            </div>
-            <div class="detail-row">
-              <span class="detail-label">Precio base:</span>
-              <span class="detail-value price">€320</span>
-            </div>
-          </div>
-
-          <div class="finca-tags">
-            <span class="tag">Rececho</span>
-            <span class="tag">Visita Guiada</span>
-          </div>
-
-          <div class="finca-actions">
-            <button class="btn-action btn-view"><i class="bi bi-eye"></i> Ver</button>
-            <button class="btn-action btn-edit"><i class="bi bi-pencil"></i> Editar</button>
-            <button class="btn-action btn-delete"><i class="bi bi-trash"></i></button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Finca Card 3 -->
-      <div class="finca-card">
-        <div class="finca-image">
-          <img src="assets/finca3.jpg" alt="Monte Alto">
-        </div>
-        <div class="finca-content">
-          <div class="finca-header">
-            <h3>Monte Alto</h3>
-            <span class="badge-status pending">Pendiente</span>
-          </div>
-          <p class="finca-location">📍 Córdoba, España</p>
-          
-          <div class="finca-details">
-            <div class="detail-row">
-              <span class="detail-label">Propietario:</span>
-              <span class="detail-value">José Martín</span>
-            </div>
-            <div class="detail-row">
-              <span class="detail-label">Hectáreas:</span>
-              <span class="detail-value">190 ha</span>
-            </div>
-            <div class="detail-row">
-              <span class="detail-label">Calificación:</span>
-              <span class="detail-value">⭐ 4.7</span>
-            </div>
-            <div class="detail-row">
-              <span class="detail-label">Reservas:</span>
-              <span class="detail-value">15</span>
-            </div>
-            <div class="detail-row">
-              <span class="detail-label">Precio base:</span>
-              <span class="detail-value price">€80</span>
-            </div>
-          </div>
-
-          <div class="finca-tags">
-            <span class="tag">Visita Guiada</span>
-          </div>
-
-          <div class="finca-actions">
-            <button class="btn-action btn-view"><i class="bi bi-eye"></i> Ver</button>
-            <button class="btn-action btn-edit"><i class="bi bi-pencil"></i> Editar</button>
-            <button class="btn-action btn-delete"><i class="bi bi-trash"></i></button>
-          </div>
-        </div>
-      </div>
-    </div>
+    }
   </main>
 </div>

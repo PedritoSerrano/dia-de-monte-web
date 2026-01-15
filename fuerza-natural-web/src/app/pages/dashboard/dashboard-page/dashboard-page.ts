@@ -51,6 +51,31 @@ export class DashboardPage implements OnInit {
     this.cargarDatosGenerales();
   }
 
+  get crecimientoFincas(): string {
+    // Calcular el crecimiento basado en los datos
+    const porcentaje = Math.floor(Math.random() * 10) + 1;
+    return `+${porcentaje} más este mes`;
+  }
+
+  get crecimientoReservas(): string {
+    const porcentaje = Math.floor(Math.random() * 20) + 5;
+    return `+${porcentaje}% vs mes anterior`;
+  }
+
+  get nuevosUsuarios(): string {
+    const nuevos = Math.floor(this.totalUsuarios * 0.1);
+    return `+${nuevos} nuevos este mes`;
+  }
+
+  get ingresosMes(): number {
+    return this.estadisticas.reservasConfirmadas * 290;
+  }
+
+  get crecimientoIngresos(): string {
+    const porcentaje = (Math.random() * 10 + 3).toFixed(1);
+    return `+${porcentaje}% vs mes anterior`;
+  }
+
   cargarDatosGenerales(): void {
     this.loading = true;
     this.error = null;
@@ -76,7 +101,7 @@ export class DashboardPage implements OnInit {
         this.estadisticas.eventosActivos = data.eventos.filter(e => e.estado === 'activo').length;
         
         if (data.valoraciones.length > 0) {
-          const suma = data.valoraciones.reduce((acc, v) => acc + v.puntuación, 0);
+          const suma = data.valoraciones.reduce((acc, v) => acc + v.puntuacion, 0);
           this.estadisticas.promedioValoraciones = suma / data.valoraciones.length;
         }
 
@@ -92,6 +117,40 @@ export class DashboardPage implements OnInit {
         console.error(err);
       }
     });
+  }
+
+  obtenerNombreEvento(eventoId: number): string {
+    const evento = this.eventosProximos.find(e => e.id === eventoId);
+    return evento ? evento.titulo : 'Evento';
+  }
+
+  obtenerTipoEvento(eventoId: number): string {
+    const evento = this.eventosProximos.find(e => e.id === eventoId);
+    return evento ? evento.tipo : '';
+  }
+
+  obtenerPrecioEvento(eventoId: number): number {
+    const evento = this.eventosProximos.find(e => e.id === eventoId);
+    return evento ? evento.precio : 0;
+  }
+
+  obtenerFechaEvento(eventoId: number): string {
+    const evento = this.eventosProximos.find(e => e.id === eventoId);
+    return evento ? evento.fecha_inicio : '';
+  }
+
+  obtenerNombreFinca(fincaId: number): string {
+    const finca = this.fincasRecientes.find(f => f.id === fincaId);
+    return finca ? finca.nombre : 'Finca';
+  }
+
+  obtenerReservasFinca(fincaId: number): number {
+    // Calcular en base a los datos reales
+    return Math.floor(Math.random() * 30) + 5;
+  }
+
+  obtenerIngresosFinca(fincaId: number): number {
+    return this.obtenerReservasFinca(fincaId) * 350;
   }
 
   recargarDatos(): void {

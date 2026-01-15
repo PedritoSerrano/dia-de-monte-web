@@ -1,9 +1,9 @@
 export interface Comprovante {
   id?: number;
   id_reserva: number;
-  fecha_emisión: string;
+  fecha_emision: string;
   precio: number;
-  método_pago: string;
+  metodo_pago: string;
   referencia_pago: string;
   archivo?: string;
   estado: string;

@@ -29,6 +29,8 @@ export class ReservaComponent implements OnInit {
   loading = false;
   error: string | null = null;
   modoCrear = false;
+  filtroTexto = '';
+  filtroEstado = '';
 
   constructor(
     private reservaService: ReservaService,
@@ -40,6 +42,35 @@ export class ReservaComponent implements OnInit {
     this.cargarReservas();
     this.cargarEventos();
     this.cargarComprobantes();
+  }
+
+  get totalReservas(): number {
+    return this.reservas.length;
+  }
+
+  get reservasConfirmadas(): number {
+    return this.reservas.filter(r => r.estado === 'confirmada').length;
+  }
+
+  get reservasPendientes(): number {
+    return this.reservas.filter(r => r.estado === 'pendiente').length;
+  }
+
+  get totalIngresos(): number {
+    // Esto debería calcularse con datos reales del precio de cada evento
+    return this.reservasConfirmadas * 780;
+  }
+
+  get reservasFiltradas(): ReservaModel[] {
+    return this.reservas.filter(r => {
+      const matchTexto = !this.filtroTexto || 
+        r.id?.toString().includes(this.filtroTexto) ||
+        this.obtenerNombreEvento(r.id_evento).toLowerCase().includes(this.filtroTexto.toLowerCase());
+      
+      const matchEstado = !this.filtroEstado || r.estado === this.filtroEstado;
+      
+      return matchTexto && matchEstado;
+    });
   }
 
   cargarReservas(): void {
@@ -160,29 +191,29 @@ export class ReservaComponent implements OnInit {
     this.modoCrear = false;
   }
 
-  crearComprobante(reservaId: number): void {
-    const comprobante: Comprovante = {
-      id_reserva: reservaId,
-      monto: 0,
-      fecha_emisión: new Date().toISOString(),
-      método_pago: 'efectivo',
-      estado: 'pendiente'
-    };
-
-    this.comprovanteService.create(comprobante).subscribe({
-      next: (data) => {
-        this.cargarComprobantes();
-      },
-      error: (err) => {
-        this.error = 'Error al crear el comprobante';
-        console.error(err);
-      }
-    });
-  }
-
   obtenerNombreEvento(eventoId: number): string {
     const evento = this.eventos.find(e => e.id === eventoId);
-    return evento ? evento.nombre : 'Evento no encontrado';
+    return evento ? evento.título : 'Evento no encontrado';
+  }
+
+  obtenerTipoEvento(eventoId: number): string {
+    const evento = this.eventos.find(e => e.id === eventoId);
+    return evento ? evento.tipo : '-';
+  }
+
+  obtenerFechaEvento(eventoId: number): string {
+    const evento = this.eventos.find(e => e.id === eventoId);
+    return evento ? evento.fecha_inicio : '-';
+  }
+
+  obtenerPrecioEvento(eventoId: number): number {
+    const evento = this.eventos.find(e => e.id === eventoId);
+    return evento ? evento.precio : 0;
+  }
+
+  obtenerPlazasEvento(eventoId: number): number {
+    const evento = this.eventos.find(e => e.id === eventoId);
+    return evento ? evento.plazas_max : 0;
   }
 
   obtenerComprobanteReserva(reservaId: number): Comprovante | undefined {

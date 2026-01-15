@@ -5,7 +5,7 @@ export interface Reserva {
   id_comprobante?: number;
   fecha_reserva: string;
   estado: string;
-  método_pago: string;
+  metodo_pago: string;
   created_at?: string;
   updated_at?: string;
 }
