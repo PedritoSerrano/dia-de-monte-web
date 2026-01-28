@@ -1,15 +1,9 @@
 export interface Usuario {
-  id?: number;
-  nombre: string;
-  apellidos: string;
-  email: string;
-  contraseña?: string;
-  tipo: string;
-  fecha_registro: string;
-  telefono?: string;
-  direccion?: string;
-  numero_reservas: number;
-  estado: string;
-  created_at?: string;
-  updated_at?: string;
+  id: number;
+    name: string;
+    email: string;
+    role: string;
+    email_verified_at: string | null;
+    created_at: string;
+    updated_at: string;
 }

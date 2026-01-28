@@ -15,9 +15,9 @@ export class NuevaFinca {
   finca: Finca = {
     id_propietario: 0,
     nombre: '',
-    ubicación: '',
-    extensión: 0,
-    descripción: '',
+    ubicacion: '',
+    extension: 0,
+    descripcion: '',
     estado: 'activo'
   };
   loading = false;
@@ -56,9 +56,9 @@ export class NuevaFinca {
     this.finca = {
       id_propietario: 0,
       nombre: '',
-      ubicación: '',
-      extensión: 0,
-      descripción: '',
+      ubicacion: '',
+      extension: 0,
+      descripcion: '',
       estado: 'activo'
     };
   }

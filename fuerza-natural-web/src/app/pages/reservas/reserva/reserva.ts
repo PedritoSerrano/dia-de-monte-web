@@ -24,7 +24,7 @@ export class ReservaComponent implements OnInit {
     id_usuario: 0,
     fecha_reserva: new Date().toISOString(),
     estado: 'pendiente',
-    método_pago: 'efectivo'
+    metodo_pago: 'efectivo'
   };
   loading = false;
   error: string | null = null;
@@ -183,7 +183,7 @@ export class ReservaComponent implements OnInit {
       id_usuario: 0,
       fecha_reserva: new Date().toISOString(),
       estado: 'pendiente',
-      método_pago: 'efectivo'
+      metodo_pago: 'efectivo'
     };
   }
 
@@ -193,7 +193,7 @@ export class ReservaComponent implements OnInit {
 
   obtenerNombreEvento(eventoId: number): string {
     const evento = this.eventos.find(e => e.id === eventoId);
-    return evento ? evento.título : 'Evento no encontrado';
+    return evento ? evento.titulo : 'Evento no encontrado';
   }
 
   obtenerTipoEvento(eventoId: number): string {
