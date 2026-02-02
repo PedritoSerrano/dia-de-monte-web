@@ -1,12 +1,13 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { UsuarioService } from '../../../services/usuario.services';
 import { Usuario } from '../../../models/usuario';
 
 @Component({
   selector: 'app-users-page',
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './users-page.html',
   styleUrl: './users-page.css',
 })
@@ -118,7 +119,7 @@ export class UsersPage implements OnInit {
     });
   }
 
-  cambiarEstado(id: number, estado: string): void {
+  cambiarEstado(id: number, estado: "activo" | "suspendido" | "inactivo"): void {
     const usuario = this.usuarios.find(u => u.id === id);
     if (usuario) {
       usuario.estado = estado;

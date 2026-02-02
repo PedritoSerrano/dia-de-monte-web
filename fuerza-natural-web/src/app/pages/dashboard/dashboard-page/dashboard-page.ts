@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { FincaService } from '../../../services/finca.services';
 import { UsuarioService } from '../../../services/usuario.services';
 import { ReservaService } from '../../../services/reserva.services';
@@ -14,7 +15,7 @@ import { forkJoin } from 'rxjs';
 
 @Component({
   selector: 'app-dashboard-page',
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   templateUrl: './dashboard-page.html',
   styleUrl: './dashboard-page.css',
 })
@@ -80,6 +81,14 @@ export class DashboardPage implements OnInit {
     this.loading = true;
     this.error = null;
 
+    console.log('🔄 Iniciando carga de datos desde:', {
+      fincas: `${this.fincaService['apiUrl']}`,
+      usuarios: `${this.usuarioService['apiUrl']}`,
+      reservas: `${this.reservaService['apiUrl']}`,
+      eventos: `${this.eventoService['apiUrl']}`,
+      valoraciones: `${this.valoracionService['apiUrl']}`
+    });
+
     forkJoin({
       fincas: this.fincaService.getAll(),
       usuarios: this.usuarioService.getAll(),
@@ -88,11 +97,21 @@ export class DashboardPage implements OnInit {
       valoraciones: this.valoracionService.getAll()
     }).subscribe({
       next: (data) => {
+        console.log('✅ Datos recibidos de la API:', data);
+        
         this.totalFincas = data.fincas.length;
         this.totalUsuarios = data.usuarios.length;
         this.totalReservas = data.reservas.length;
         this.totalEventos = data.eventos.length;
         this.totalValoraciones = data.valoraciones.length;
+
+        console.log('📊 Totales calculados:', {
+          fincas: this.totalFincas,
+          usuarios: this.totalUsuarios,
+          reservas: this.totalReservas,
+          eventos: this.totalEventos,
+          valoraciones: this.totalValoraciones
+        });
 
         this.estadisticas.fincasActivas = data.fincas.filter(f => f.estado === 'activo').length;
         this.estadisticas.usuariosActivos = data.usuarios.filter(u => u.estado === 'activo').length;
@@ -114,7 +133,14 @@ export class DashboardPage implements OnInit {
       error: (err) => {
         this.error = 'Error al cargar los datos del dashboard';
         this.loading = false;
-        console.error(err);
+        console.error('❌ Error al cargar datos:', err);
+        console.error('❌ Detalles del error:', {
+          mensaje: err.message,
+          status: err.status,
+          statusText: err.statusText,
+          url: err.url,
+          error: err.error
+        });
       }
     });
   }

@@ -1,9 +1,16 @@
 export interface Usuario {
   id: number;
-    name: string;
-    email: string;
-    role: string;
-    email_verified_at: string | null;
-    created_at: string;
-    updated_at: string;
+  name: string;
+  email: string;
+  role: string;
+  email_verified_at: string | null;
+  created_at: string;
+  updated_at: string;
+  nombre: string;
+  apellidos: string;
+  telefono?: string;
+  tipo: 'propietario' | 'cazador' | 'admin';
+  estado: 'activo' | 'suspendido' | 'inactivo';
+  fecha_registro: string;
+  numero_reservas: number;
 }

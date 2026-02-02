@@ -8,8 +8,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       'Accept': 'application/json',
       'Content-Type': 'application/json',
       ...(token ? { 'Authorization': `Bearer ${token}` } : {})
-    },
-    withCredentials: true
+    }
   });
 
   return next(clonedRequest);

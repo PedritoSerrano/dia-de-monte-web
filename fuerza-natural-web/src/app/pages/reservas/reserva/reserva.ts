@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { ReservaService } from '../../../services/reserva.services';
 import { EventoService } from '../../../services/evento.services';
 import { ComprovanteService } from '../../../services/comprovante.services';
@@ -10,7 +11,7 @@ import { Comprovante } from '../../../models/comprovante';
 
 @Component({
   selector: 'app-reserva',
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './reserva.html',
   styleUrl: './reserva.css',
 })

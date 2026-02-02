@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { FincaService } from '../../../services/finca.services';
 import { ValoracionService } from '../../../services/valoracion.services';
 import { Finca } from '../../../models/finca';
@@ -8,7 +9,7 @@ import { Valoracion } from '../../../models/valoracion';
 
 @Component({
   selector: 'app-gestion-fincas',
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './gestion-fincas.html',
   styleUrl: './gestion-fincas.css',
 })

@@ -1,44 +1,79 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../services/auth.services';
 
 @Component({
   selector: 'app-login-pages',
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink],
   templateUrl: './login-pages.html',
   styleUrl: './login-pages.css',
 })
-export class LoginPages {
-  email = '';
-  password = '';
+export class LoginPages implements OnInit {
+  loginForm!: FormGroup;
   loading = false;
   error: string | null = null;
+  showPassword = false;
 
   constructor(
+    private fb: FormBuilder,
     private authService: AuthService,
     private router: Router
   ) {}
 
+  ngOnInit(): void {
+    this.loginForm = this.fb.group({
+      email: ['', [Validators.required, Validators.email]],
+      password: ['', [Validators.required, Validators.minLength(6)]]
+    });
+  }
+
+  get email() {
+    return this.loginForm.get('email');
+  }
+
+  get password() {
+    return this.loginForm.get('password');
+  }
+
+  togglePasswordVisibility(): void {
+    this.showPassword = !this.showPassword;
+  }
+
   login(): void {
-    if (!this.email || !this.password) {
-      this.error = 'Por favor ingrese email y contraseña';
+    if (this.loginForm.invalid) {
+      Object.keys(this.loginForm.controls).forEach(key => {
+        this.loginForm.get(key)?.markAsTouched();
+      });
       return;
     }
 
     this.loading = true;
     this.error = null;
 
-    this.authService.login(this.email, this.password).subscribe({
+    const { email, password } = this.loginForm.value;
+
+    this.authService.login(email, password).subscribe({
       next: (response) => {
         this.loading = false;
-        this.router.navigate(['/admin/dashboard']);
+        this.router.navigate(['/dashboard']);
       },
       error: (err) => {
-        this.error = 'Email o contraseña incorrectos';
         this.loading = false;
-        console.error(err);
+        console.error('Error en login:', err);
+        
+        if (err.status === 401 || err.status === 422) {
+          this.error = 'Email o contraseña incorrectos';
+        } else if (err.status === 0) {
+          this.error = 'No se pudo conectar al servidor. Verifica que el backend esté ejecutándose en http://localhost:8000';
+        } else if (err.status === 404) {
+          this.error = 'El endpoint de login no existe. Verifica la configuración del API.';
+        } else if (err.status >= 500) {
+          this.error = 'Error del servidor. Por favor, intenta más tarde.';
+        } else {
+          this.error = err.error?.message || 'Ha ocurrido un error. Por favor, intenta nuevamente.';
+        }
       }
     });
   }

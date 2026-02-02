@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { environment } from '../../environments/environment.prod';
+import { map } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
 import { Reserva } from '../models/reserva';
 
 
@@ -14,7 +15,12 @@ export class ReservaService {
   constructor(private http: HttpClient) {}
 
   getAll(): Observable<Reserva[]> {
-    return this.http.get<Reserva[]>(this.apiUrl);
+    return this.http.get<any>(this.apiUrl).pipe(
+      map(response => {
+        // Laravel puede devolver { data: [...] } o directamente el array
+        return Array.isArray(response) ? response : (response.data || []);
+      })
+    );
   }
 
   getById(id: number): Observable<Reserva> {
