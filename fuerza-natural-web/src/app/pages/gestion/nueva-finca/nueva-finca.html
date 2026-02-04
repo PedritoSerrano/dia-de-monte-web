@@ -67,54 +67,137 @@
 
       <!-- Modal Body -->
       <div class="modal-body">
-        <form class="finca-form">
+        <!-- Mensajes de estado -->
+        @if (error) {
+          <div class="alert alert-error">
+            <i class="bi bi-exclamation-circle"></i>
+            {{ error }}
+          </div>
+        }
+        
+        @if (success) {
+          <div class="alert alert-success">
+            <i class="bi bi-check-circle"></i>
+            Finca creada exitosamente. Redirigiendo...
+          </div>
+        }
+
+        <form class="finca-form" (ngSubmit)="crearFinca()" #fincaForm="ngForm">
           <!-- Row 1 -->
           <div class="form-row">
             <div class="form-group">
-              <label for="nombre">Nombre de la Finca</label>
-              <input type="text" id="nombre" placeholder="Ej: El Robledal">
+              <label for="nombre">Nombre de la Finca <span class="required">*</span></label>
+              <input 
+                type="text" 
+                id="nombre" 
+                name="nombre"
+                [(ngModel)]="finca.nombre"
+                placeholder="Ej: El Robledal"
+                required
+                #nombre="ngModel">
+              @if (nombre.invalid && nombre.touched) {
+                <div class="error-message">
+                  El nombre es requerido
+                </div>
+              }
             </div>
 
             <div class="form-group">
-              <label for="propietario">Propietario</label>
-              <input type="text" id="propietario" placeholder="Nombre del propietario">
+              <label for="propietario">ID Propietario <span class="required">*</span></label>
+              <input 
+                type="number" 
+                id="propietario" 
+                name="propietario"
+                [(ngModel)]="finca.id_propietario"
+                placeholder="ID del propietario"
+                required
+                #propietario="ngModel">
+              @if (propietario.invalid && propietario.touched) {
+                <div class="error-message">
+                  El ID del propietario es requerido
+                </div>
+              }
             </div>
           </div>
 
           <!-- Row 2 -->
           <div class="form-row">
             <div class="form-group">
-              <label for="ubicacion">Ubicación</label>
-              <input type="text" id="ubicacion" placeholder="Ciudad, Provincia">
+              <label for="ubicacion">Ubicación <span class="required">*</span></label>
+              <input 
+                type="text" 
+                id="ubicacion" 
+                name="ubicacion"
+                [(ngModel)]="finca.ubicacion"
+                placeholder="Ciudad, Provincia"
+                required
+                #ubicacion="ngModel">
+              @if (ubicacion.invalid && ubicacion.touched) {
+                <div class="error-message">
+                  La ubicación es requerida
+                </div>
+              }
             </div>
 
             <div class="form-group">
-              <label for="hectareas">Hectáreas</label>
-              <input type="number" id="hectareas" placeholder="450">
+              <label for="hectareas">Hectáreas <span class="required">*</span></label>
+              <input 
+                type="number" 
+                id="hectareas" 
+                name="extension"
+                [(ngModel)]="finca.extension"
+                placeholder="450"
+                required
+                min="1"
+                #hectareas="ngModel">
+              @if (hectareas.invalid && hectareas.touched) {
+                <div class="error-message">
+                  Las hectáreas son requeridas y deben ser mayor a 0
+                </div>
+              }
             </div>
           </div>
 
           <!-- Row 3 -->
           <div class="form-group full-width">
-            <label for="descripcion">Descripción</label>
-            <textarea id="descripcion" rows="3" placeholder="Describe la finca, sus características, fauna, etc."></textarea>
+            <label for="descripcion">Descripción <span class="required">*</span></label>
+            <textarea 
+              id="descripcion" 
+              name="descripcion"
+              [(ngModel)]="finca.descripcion"
+              rows="3" 
+              placeholder="Describe la finca, sus características, fauna, etc."
+              required
+              #descripcion="ngModel"></textarea>
+            @if (descripcion.invalid && descripcion.touched) {
+              <div class="error-message">
+                La descripción es requerida
+              </div>
+            }
           </div>
 
           <!-- Row 4 -->
           <div class="form-row">
             <div class="form-group">
-              <label for="tipo">Tipos de Actividad</label>
-              <select id="tipo">
-                <option value="">Seleccionar actividades</option>
-                <option value="monteria">Montería</option>
-                <option value="rececho">Rececho</option>
-                <option value="visita">Visita Guiada</option>
+              <label for="estado">Estado</label>
+              <select 
+                id="estado" 
+                name="estado"
+                [(ngModel)]="finca.estado">
+                <option value="activo">Activo</option>
+                <option value="inactivo">Inactivo</option>
+                <option value="pendiente">Pendiente</option>
               </select>
             </div>
 
             <div class="form-group">
-              <label for="precio">Precio Base (€)</label>
-              <input type="number" id="precio" placeholder="450">
+              <label for="imagen">URL Imagen (opcional)</label>
+              <input 
+                type="text" 
+                id="imagen" 
+                name="imagen"
+                [(ngModel)]="finca.imagen"
+                placeholder="https://ejemplo.com/imagen.jpg">
             </div>
           </div>
         </form>
@@ -123,7 +206,20 @@
       <!-- Modal Footer -->
       <div class="modal-footer">
         <a routerLink="/gestion-fincas" class="btn-secondary">Cancelar</a>
-        <button class="btn-primary">Crear Finca</button>
+        <button 
+          type="button" 
+          class="btn-primary"
+          [disabled]="loading || !fincaForm.valid"
+          (click)="crearFinca()">
+          @if (!loading) {
+            <span>Crear Finca</span>
+          }
+          @if (loading) {
+            <span>
+              <i class="bi bi-hourglass-split"></i> Creando...
+            </span>
+          }
+        </button>
       </div>
     </div>
   </div>
