@@ -10,7 +10,7 @@ import { Finca } from '../models/finca';
   providedIn: 'root'
 })
 export class FincaService {
-  private apiUrl = `${environment.apiUrl}/Finca`;
+  private apiUrl = `${environment.apiUrl}/fincas`;
 
   constructor(private http: HttpClient) {}
 
@@ -28,7 +28,14 @@ export class FincaService {
   }
 
   create(finca: Finca): Observable<Finca> {
-    return this.http.post<Finca>(this.apiUrl, finca);
+    console.log('📤 Creando finca en:', this.apiUrl);
+    console.log('📦 Datos enviados:', finca);
+    return this.http.post<Finca>(this.apiUrl, finca).pipe(
+      map(response => {
+        console.log('✅ Respuesta del servidor:', response);
+        return response;
+      })
+    );
   }
 
   update(id: number, finca: Finca): Observable<Finca> {

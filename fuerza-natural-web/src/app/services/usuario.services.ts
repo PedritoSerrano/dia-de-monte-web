@@ -15,10 +15,14 @@ export class UsuarioService {
   constructor(private http: HttpClient) {}
 
   getAll(): Observable<Usuario[]> {
+    console.log('🔵 Llamando a API de usuarios:', this.apiUrl);
     return this.http.get<any>(this.apiUrl).pipe(
       map(response => {
+        console.log('📦 Respuesta de API usuarios:', response);
         // Laravel puede devolver { data: [...] } o directamente el array
-        return Array.isArray(response) ? response : (response.data || []);
+        const usuarios = Array.isArray(response) ? response : (response.data || []);
+        console.log('👥 Usuarios procesados:', usuarios);
+        return usuarios;
       })
     );
   }

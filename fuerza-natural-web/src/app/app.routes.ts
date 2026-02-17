@@ -8,6 +8,7 @@ import { GestionFincas } from './pages/gestion/gestion-fincas/gestion-fincas';
 import { ReservaComponent } from './pages/reservas/reserva/reserva';
 import { UsersPage } from './pages/users/users-page/users-page';
 import { NuevaFinca } from './pages/gestion/nueva-finca/nueva-finca';
+import { AdminLayoutComponent } from './layouts/admin-layout/admin-layout-component/admin-layout-component';
 import { authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
@@ -29,29 +30,31 @@ export const routes: Routes = [
         component: LoginPages7
     },
     {
-        path: 'dashboard',
-        component: DashboardPage,
-        canActivate: [authGuard]
-    },
-    {
-        path: 'gestion-fincas',
-        component: GestionFincas,
-        canActivate: [authGuard]
-    },
-    {
-        path: 'reservas',
-        component: ReservaComponent,
-        canActivate: [authGuard]
-    },
-    {
-        path: 'usuarios',
-        component: UsersPage,
-        canActivate: [authGuard]
-    },
-    {
-        path: 'nueva-finca',
-        component: NuevaFinca,
-        canActivate: [authGuard]
+        path: '',
+        component: AdminLayoutComponent,
+        canActivate: [authGuard],
+        children: [
+            {
+                path: 'dashboard',
+                component: DashboardPage
+            },
+            {
+                path: 'gestion-fincas',
+                component: GestionFincas
+            },
+            {
+                path: 'nueva-finca',
+                component: NuevaFinca
+            },
+            {
+                path: 'reservas',
+                component: ReservaComponent
+            },
+            {
+                path: 'usuarios',
+                component: UsersPage
+            }
+        ]
     },
     {
         path: '**',
