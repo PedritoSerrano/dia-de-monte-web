@@ -1,6 +1,5 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
 import { FincaService } from '../../../services/finca.services';
 import { UsuarioService } from '../../../services/usuario.services';
 import { ReservaService } from '../../../services/reserva.services';
@@ -15,7 +14,7 @@ import { forkJoin } from 'rxjs';
 
 @Component({
   selector: 'app-dashboard-page',
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule],
   templateUrl: './dashboard-page.html',
   styleUrl: './dashboard-page.css',
 })
