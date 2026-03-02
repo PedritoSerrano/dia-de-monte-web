@@ -7,7 +7,6 @@ import { DashboardPage } from './pages/dashboard/dashboard-page/dashboard-page';
 import { GestionFincas } from './pages/gestion/gestion-fincas/gestion-fincas';
 import { ReservaComponent } from './pages/reservas/reserva/reserva';
 import { UsersPage } from './pages/users/users-page/users-page';
-import { NuevaFinca } from './pages/gestion/nueva-finca/nueva-finca';
 import { AdminLayoutComponent } from './layouts/admin-layout/admin-layout-component/admin-layout-component';
 import { authGuard } from './guards/auth.guard';
 
@@ -41,10 +40,6 @@ export const routes: Routes = [
             {
                 path: 'gestion-fincas',
                 component: GestionFincas
-            },
-            {
-                path: 'nueva-finca',
-                component: NuevaFinca
             },
             {
                 path: 'reservas',

@@ -1,26 +1,23 @@
 <header class="page-header">
   <div>
     <h1>Gestión de Fincas</h1>
-    <p class="subtitle">Administra todas las fincas registradas</p>
+    <p class="subtitle">Administra todas las fincas registradas en el sistema</p>
   </div>
-  <a routerLink="/nueva-finca" class="btn-new-finca">+ Nueva Finca</a>
 </header>
 
-<!-- Search and Filter -->
 <div class="search-filter-bar">
   <div class="search-box">
     <i class="bi bi-search"></i>
-    <input type="text" placeholder="Buscar fincas por nombre, ubicación o propietario..." [(ngModel)]="filtroTexto">
+    <input type="text" placeholder="Buscar fincas por nombre o ubicación..." [(ngModel)]="filtroTexto">
   </div>
   <select class="filter-select" [(ngModel)]="filtroEstado">
-    <option value="">Filtrar por estado</option>
-    <option value="activa">Activa</option>
+    <option value="">Todos los estados</option>
+    <option value="activo">Activa</option>
     <option value="pendiente">Pendiente</option>
-    <option value="inactiva">Inactiva</option>
+    <option value="inactivo">Inactiva</option>
   </select>
 </div>
 
-<!-- Fincas Grid -->
 @if (loading) {
   <div class="loading-message">Cargando fincas...</div>
 }
@@ -30,39 +27,33 @@
 
 @if (!loading && !error) {
   <div class="fincas-grid">
-    <!-- Finca Card Loop -->
     @for (finca of fincasFiltradas; track finca.id) {
       <div class="finca-card">
-        <div class="finca-image">
-          <img [src]="finca.imagen || 'assets/finca-default.jpg'" [alt]="finca.nombre">
+        
+        <div class="finca-image-container">
+          <img 
+            [src]="finca.imagen || 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=800&q=80'" 
+            [alt]="finca.nombre" 
+            class="finca-img">
+          <span class="badge-estado" [ngClass]="finca.estado">{{ finca.estado | titlecase }}</span>
         </div>
+
         <div class="finca-content">
-          <div class="finca-header">
-            <h3>{{ finca.nombre }}</h3>
-            <span class="badge-status" [ngClass]="finca.estado">{{ finca.estado | titlecase }}</span>
-          </div>
-          <p class="finca-location">📍 {{ finca.ubicacion }}</p>
+          <h3 class="finca-title">{{ finca.nombre }}</h3>
+          <p class="finca-location"><i class="bi bi-geo-alt"></i> {{ finca.ubicacion }}</p>
           
           <div class="finca-details">
-            <div class="detail-row">
-              <span class="detail-label">Propietario:</span>
-              <span class="detail-value">Propietario #{{ finca.id_propietario }}</span>
-            </div>
             <div class="detail-row">
               <span class="detail-label">Hectáreas:</span>
               <span class="detail-value">{{ finca.extension }} ha</span>
             </div>
             <div class="detail-row">
               <span class="detail-label">Calificación:</span>
-              <span class="detail-value">⭐ {{ obtenerValoracionPromedio(finca.id!) | number: '1.1-1' }}</span>
-            </div>
-            <div class="detail-row">
-              <span class="detail-label">Reservas:</span>
-              <span class="detail-value">{{ obtenerCantidadValoraciones(finca.id!) }}</span>
+              <span class="detail-value">⭐ {{ obtenerValoracionPromedio(finca.id!) | number: '1.1-1' }} ({{ obtenerCantidadValoraciones(finca.id!) }})</span>
             </div>
             <div class="detail-row">
               <span class="detail-label">Precio base:</span>
-              <span class="detail-value price">€-</span>
+              <span class="detail-value price">€{{ finca.precio_base || 0 }}</span>
             </div>
           </div>
 
@@ -72,15 +63,62 @@
 
           <div class="finca-actions">
             <button class="btn-action btn-view" (click)="verDetalle(finca.id!)"><i class="bi bi-eye"></i> Ver</button>
-            <button class="btn-action btn-edit"><i class="bi bi-pencil"></i> Editar</button>
-            <button class="btn-action btn-delete" (click)="eliminarFinca(finca.id!)"><i class="bi bi-trash"></i></button>
+            <button class="btn-action btn-edit" (click)="abrirEdicion(finca)"><i class="bi bi-pencil"></i> Editar</button>
+            <button class="btn-action btn-delete" (click)="eliminarFinca(finca.id!)"><i class="bi bi-trash"></i> Eliminar</button>
           </div>
         </div>
       </div>
     } @empty {
-      <div style="grid-column: 1/-1; text-align: center; padding: 40px;">
-        No se encontraron fincas
+      <div class="empty-state" style="text-align: center; grid-column: 1 / -1; padding: 40px; color: #666;">
+        No se encontraron fincas que coincidan con tu búsqueda.
       </div>
     }
   </div>
+}
+
+@if (mostrarModal) {
+<div class="modal-overlay">
+  <div class="modal-container">
+    <div class="modal-header">
+      <h2>Editar Finca</h2>
+      <button class="btn-close" (click)="cerrarModal()">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <form class="finca-form">
+        <div class="form-group">
+          <label>Nombre de la Finca</label>
+          <input type="text" name="nombre" [(ngModel)]="fincaEnEdicion.nombre" class="form-control">
+        </div>
+
+        <div class="form-group row-2">
+          <div>
+            <label>Precio Base (€)</label>
+            <input type="number" name="precio_base" [(ngModel)]="fincaEnEdicion.precio_base" class="form-control" placeholder="Ej: 150">
+          </div>
+          <div>
+            <label>Estado</label>
+            <select name="estado" [(ngModel)]="fincaEnEdicion.estado" class="form-control">
+              <option value="activo">Activa</option>
+              <option value="pendiente">Pendiente</option>
+              <option value="inactivo">Inactiva</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>URL de la Imagen</label>
+          <input type="text" name="imagen" [(ngModel)]="fincaEnEdicion.imagen" class="form-control" placeholder="https://ejemplo.com/foto.jpg">
+        </div>
+      </form>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-secondary" (click)="cerrarModal()">Cancelar</button>
+      <button class="btn-primary" [disabled]="guardando" (click)="guardarEdicion()">
+        {{ guardando ? 'Guardando...' : 'Guardar Cambios' }}
+      </button>
+    </div>
+  </div>
+</div>
 }

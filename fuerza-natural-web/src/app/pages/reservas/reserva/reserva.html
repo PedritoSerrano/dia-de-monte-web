@@ -95,8 +95,8 @@
                 <div class="user-cell">
                   <span class="user-icon">👤</span>
                   <div>
-                    <div class="user-name">Usuario #{{ reserva.id_usuario }}</div>
-                    <div class="user-email">-</div>
+                    <div class="user-name">{{ reserva.usuario?.name || ('Usuario #' + reserva.id_usuario) }}</div>
+                    <div class="user-email">{{ reserva.usuario?.email || '' }}</div>
                   </div>
                 </div>
               </td>

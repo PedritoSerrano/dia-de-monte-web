@@ -68,12 +68,17 @@ export class LoginPages2 implements OnInit {
     this.loading = true;
     this.error = null;
 
-    const { firstName, lastName, email, password } = this.registerForm.value;
+    const { firstName, lastName, email, password, confirmPassword } = this.registerForm.value;
+    const roleMap: Record<string, string> = {
+      candidate: 'cazador',
+      employer: 'propietario'
+    };
     const data = {
-      nombre: `${firstName} ${lastName}`,
+      name: `${firstName} ${lastName}`,
       email,
       password,
-      tipo_usuario: this.activeTab
+      password_confirmation: confirmPassword,
+      role: roleMap[this.activeTab] ?? 'visitante'
     };
 
     this.authService.register(data).subscribe({

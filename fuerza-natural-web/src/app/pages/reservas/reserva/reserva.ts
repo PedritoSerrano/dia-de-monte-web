@@ -57,18 +57,22 @@ export class ReservaComponent implements OnInit {
   }
 
   get totalIngresos(): number {
-    // Esto debería calcularse con datos reales del precio de cada evento
-    return this.reservasConfirmadas * 780;
+    return this.reservas
+      .filter(r => r.estado === 'confirmada')
+      .reduce((acc, r) => acc + this.obtenerPrecioEvento(r.id_evento), 0);
   }
 
   get reservasFiltradas(): ReservaModel[] {
     return this.reservas.filter(r => {
-      const matchTexto = !this.filtroTexto || 
-        r.id?.toString().includes(this.filtroTexto) ||
-        this.obtenerNombreEvento(r.id_evento).toLowerCase().includes(this.filtroTexto.toLowerCase());
-      
+      const texto = this.filtroTexto.toLowerCase();
+      const matchTexto = !texto ||
+        r.id?.toString().includes(texto) ||
+        this.obtenerNombreEvento(r.id_evento).toLowerCase().includes(texto) ||
+        (r.usuario?.name || '').toLowerCase().includes(texto) ||
+        (r.usuario?.email || '').toLowerCase().includes(texto);
+
       const matchEstado = !this.filtroEstado || r.estado === this.filtroEstado;
-      
+
       return matchTexto && matchEstado;
     });
   }
@@ -208,7 +212,7 @@ export class ReservaComponent implements OnInit {
 
   obtenerPrecioEvento(eventoId: number): number {
     const evento = this.eventos.find(e => e.id === eventoId);
-    return evento ? evento.precio : 0;
+    return evento ? Number(evento.precio) || 0 : 0;
   }
 
   obtenerPlazasEvento(eventoId: number): number {

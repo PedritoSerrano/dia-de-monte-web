@@ -2,23 +2,23 @@
   <h1>Dashboard</h1>
 </header>
 
-<!-- Loading State -->
 @if (loading) {
-  <div class="loading-container" style="text-align: center; padding: 40px;">
-    <div class="spinner" style="border: 4px solid #f3f3f3; border-top: 4px solid #3498db; border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite; margin: 0 auto;"></div>
-    <p style="margin-top: 20px; color: #666;">Cargando datos...</p>
+<div class="loading-container" style="text-align: center; padding: 40px;">
+  <div class="spinner"
+    style="border: 4px solid #f3f3f3; border-top: 4px solid #3498db; border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite; margin: 0 auto;">
   </div>
+  <p style="margin-top: 20px; color: #666;">Cargando datos...</p>
+</div>
 }
 
-<!-- Error State -->
 @if (error) {
-  <div class="error-container" style="background: #fee; border: 1px solid #fcc; border-radius: 8px; padding: 20px; margin: 20px 0; color: #c33;">
-    <strong>⚠️ Error:</strong> {{ error }}
-    <p style="margin-top: 10px; font-size: 14px;">Abre la consola del navegador (F12) para más detalles.</p>
-  </div>
+<div class="error-container"
+  style="background: #fee; border: 1px solid #fcc; border-radius: 8px; padding: 20px; margin: 20px 0; color: #c33;">
+  <strong>⚠️ Error:</strong> {{ error }}
+  <p style="margin-top: 10px; font-size: 14px;">Abre la consola del navegador (F12) para más detalles.</p>
+</div>
 }
 
-<!-- Stats Cards -->
 @if (!loading && !error) {
 <div class="stats-grid">
   <div class="stat-card">
@@ -58,61 +58,49 @@
   </div>
 </div>
 
-<!-- Content Grid -->
-@if (loading) {
-  <div class="loading-message">Cargando datos del dashboard...</div>
-}
-@if (error) {
-  <div class="error-message">{{ error }}</div>
-}
-
-@if (!loading && !error) {
-  <div class="content-grid">
-    <!-- Reservas Recientes -->
-    <div class="card">
-      <h2 class="card-title">Reservas Recientes</h2>
-      @for (reserva of reservasRecientes; track reserva.id) {
-        <div class="reserva-item">
-          <div class="reserva-info">
-            <div class="reserva-name">{{ obtenerNombreEvento(reserva.id_evento) }}</div>
-            <div class="reserva-details">{{ obtenerTipoEvento(reserva.id_evento) | titlecase }} - Usuario #{{ reserva.id_usuario }}</div>
-            <div class="reserva-date">{{ obtenerFechaEvento(reserva.id_evento) | date: 'yyyy-MM-dd' }}</div>
-          </div>
-          <div class="reserva-right">
-            <div class="reserva-price">€{{ obtenerPrecioEvento(reserva.id_evento) }}</div>
-            <span class="badge" [ngClass]="{
+<div class="content-grid">
+  <div class="card">
+    <h2 class="card-title">Reservas Recientes</h2>
+    @for (reserva of reservasRecientes; track reserva.id) {
+    <div class="reserva-item">
+      <div class="reserva-info">
+        <div class="reserva-name">{{ reserva.evento?.titulo || obtenerNombreEvento(reserva.id_evento) }}</div>
+        <div class="reserva-details">{{ (reserva.evento?.tipo || obtenerTipoEvento(reserva.id_evento)) | titlecase }} · {{ reserva.usuario?.name || ('Usuario #' + reserva.id_usuario) }}</div>
+        <div class="reserva-date">{{ (reserva.evento?.fecha_inicio || obtenerFechaEvento(reserva.id_evento)) | date: 'dd/MM/yyyy' }}</div>
+      </div>
+      <div class="reserva-right">
+        <div class="reserva-price">€{{ (reserva.evento?.precio || obtenerPrecioEvento(reserva.id_evento)) | number: '1.0-0' }}</div>
+        <span class="badge" [ngClass]="{
               'badge-confirmed': reserva.estado === 'confirmada',
               'badge-pending': reserva.estado === 'pendiente'
             }">{{ reserva.estado | titlecase }}</span>
-          </div>
-        </div>
-      } @empty {
-        <div style="text-align: center; padding: 20px; color: #666;">
-          No hay reservas recientes
-        </div>
-      }
+      </div>
     </div>
-
-    <!-- Fincas Más Populares -->
-    <div class="card">
-      <h2 class="card-title">Fincas Más Populares</h2>
-      @for (finca of fincasRecientes; track finca.id) {
-        <div class="finca-item">
-          <div class="finca-info">
-            <div class="finca-name">{{ finca.nombre }}</div>
-            <div class="finca-stats">
-              <span>{{ obtenerReservasFinca(finca.id!) }} reservas</span>
-              <span class="rating">⭐ {{ estadisticas.promedioValoraciones | number: '1.1-1' }}</span>
-            </div>
-          </div>
-          <div class="finca-revenue">€{{ obtenerIngresosFinca(finca.id!) | number: '1.0-0' }}</div>
-        </div>
-      } @empty {
-        <div style="text-align: center; padding: 20px; color: #666;">
-          No hay fincas registradas
-        </div>
-      }
+    } @empty {
+    <div style="text-align: center; padding: 20px; color: #666;">
+      No hay reservas recientes
     </div>
+    }
   </div>
-}
+
+  <div class="card">
+    <h2 class="card-title">Fincas Más Populares</h2>
+    @for (finca of fincasPopulares; track finca.id) {
+    <div class="finca-item">
+      <div class="finca-info">
+        <div class="finca-name">{{ finca.nombre }}</div>
+        <div class="finca-stats">
+          <span>{{ obtenerReservasFinca(finca.id!) }} reservas</span>
+          <span class="rating">⭐ {{ estadisticas.promedioValoraciones | number: '1.1-1' }}</span>
+        </div>
+      </div>
+      <div class="finca-revenue">€{{ obtenerIngresosFinca(finca.id!) | number: '1.0-0' }}</div>
+    </div>
+    } @empty {
+    <div style="text-align: center; padding: 20px; color: #666;">
+      No hay fincas registradas
+    </div>
+    }
+  </div>
+</div>
 }

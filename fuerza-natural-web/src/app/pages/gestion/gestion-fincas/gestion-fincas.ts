@@ -1,7 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { FincaService } from '../../../services/finca.services';
 import { ValoracionService } from '../../../services/valoracion.services';
 import { Finca } from '../../../models/finca';
@@ -9,18 +8,23 @@ import { Valoracion } from '../../../models/valoracion';
 
 @Component({
   selector: 'app-gestion-fincas',
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule],
   templateUrl: './gestion-fincas.html',
   styleUrl: './gestion-fincas.css',
 })
 export class GestionFincas implements OnInit {
   fincas: Finca[] = [];
   valoraciones: Valoracion[] = [];
-  fincaSeleccionada: Finca | null = null;
+  
   loading = false;
   error: string | null = null;
   filtroTexto = '';
   filtroEstado = '';
+
+  // Variables para el Modal de Edición
+  mostrarModal = false;
+  fincaEnEdicion: Finca = this.fincaVacia();
+  guardando = false;
 
   constructor(
     private fincaService: FincaService,
@@ -65,26 +69,58 @@ export class GestionFincas implements OnInit {
       next: (data) => {
         this.valoraciones = data;
       },
-      error: (err) => {
-        console.error('Error al cargar valoraciones', err);
-      }
+      error: (err) => console.error('Error al cargar valoraciones:', err)
     });
   }
 
   verDetalle(id: number): void {
-    this.fincaService.getById(id).subscribe({
-      next: (data) => {
-        this.fincaSeleccionada = data;
+    console.log('Viendo detalle de la finca:', id);
+    alert('Próximamente: Vista detallada de la finca');
+  }
+
+  // --- MÉTODOS DEL MODAL DE EDICIÓN ---
+  abrirEdicion(finca: Finca): void {
+    this.fincaEnEdicion = { ...finca };
+    this.mostrarModal = true;
+  }
+
+  cerrarModal(): void {
+    this.mostrarModal = false;
+    this.fincaEnEdicion = this.fincaVacia();
+  }
+
+  guardarEdicion(): void {
+    if (!this.fincaEnEdicion.id) return;
+
+    this.guardando = true;
+
+    // Solo enviamos los campos que el backend acepta
+    const payload: any = {
+      nombre:      this.fincaEnEdicion.nombre,
+      ubicacion:   this.fincaEnEdicion.ubicacion,
+      extension:   this.fincaEnEdicion.extension,
+      descripcion: this.fincaEnEdicion.descripcion,
+      precio_base: Number(this.fincaEnEdicion.precio_base) || 0,
+      estado:      this.fincaEnEdicion.estado,
+    };
+
+    this.fincaService.update(this.fincaEnEdicion.id, payload).subscribe({
+      next: () => {
+        this.cargarFincas();
+        this.cerrarModal();
+        this.guardando = false;
       },
       error: (err) => {
-        this.error = 'Error al cargar la finca';
+        this.error = 'Error al actualizar la finca';
+        this.guardando = false;
         console.error(err);
       }
     });
   }
 
+  // --- MÉTODOS DE ELIMINACIÓN ---
   eliminarFinca(id: number): void {
-    if (confirm('¿Estás seguro de eliminar esta finca?')) {
+    if (confirm('¿Estás seguro de que deseas eliminar esta finca? Esta acción no se puede deshacer.')) {
       this.fincaService.delete(id).subscribe({
         next: () => {
           this.cargarFincas();
@@ -97,32 +133,19 @@ export class GestionFincas implements OnInit {
     }
   }
 
-  actualizarFinca(id: number, finca: Finca): void {
-    this.fincaService.update(id, finca).subscribe({
-      next: (data) => {
-        this.cargarFincas();
-        this.fincaSeleccionada = null;
-      },
-      error: (err) => {
-        this.error = 'Error al actualizar la finca';
-        console.error(err);
-      }
-    });
-  }
-
+  // --- HELPERS PARA LAS TARJETAS ---
   obtenerValoracionPromedio(fincaId: number): number {
-    const valoracionesFinca = this.valoraciones.filter(v => v.id === fincaId);
+    const valoracionesFinca = this.valoraciones.filter((v: any) => v.id_finca === fincaId);
     if (valoracionesFinca.length === 0) return 0;
-    
-    const suma = valoracionesFinca.reduce((acc, v) => acc + v.puntuacion, 0);
+    const suma = valoracionesFinca.reduce((acc: any, curr: any) => acc + curr.puntuacion, 0);
     return suma / valoracionesFinca.length;
   }
 
   obtenerCantidadValoraciones(fincaId: number): number {
-    return this.valoraciones.filter(v => v.id === fincaId).length;
+    return this.valoraciones.filter((v: any) => v.id_finca === fincaId).length;
   }
 
-  verValoracionesFinca(fincaId: number): Valoracion[] {
-    return this.valoraciones.filter(v => v.id === fincaId);
+  private fincaVacia(): Finca {
+    return { id_propietario: 0, nombre: '', ubicacion: '', extension: 0, descripcion: '', estado: 'activo', imagen: '', precio_base: 0 };
   }
 }

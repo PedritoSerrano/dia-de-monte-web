@@ -1,371 +1,301 @@
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-  background-color: #f5f5f5;
-}
-
-.dashboard-container {
-  display: flex;
-  min-height: 100vh;
-}
-
-/* Sidebar */
-.sidebar {
-  width: 250px;
-  background-color: #0d5c3a;
-  color: white;
-  display: flex;
-  flex-direction: column;
-  position: fixed;
-  height: 100vh;
-}
-
-.logo {
-  padding: 30px 20px;
-  text-align: center;
-  border-bottom: 1px solid rgba(255,255,255,0.1);
-}
-
-.logo img {
-  max-width: 120px;
-  height: auto;
-}
-
-.nav-menu {
-  flex: 1;
-  padding: 20px 0;
-}
-
-.nav-item {
-  display: flex;
-  align-items: center;
-  padding: 15px 25px;
-  color: rgba(255,255,255,0.8);
-  text-decoration: none;
-  transition: all 0.3s;
-  gap: 12px;
-}
-
-.nav-item:hover {
-  background-color: rgba(255,255,255,0.1);
-  color: white;
-}
-
-.nav-item.active {
-  background-color: rgba(255,255,255,0.15);
-  color: white;
-  border-left: 3px solid #fff;
-}
-
-.icon {
-  font-size: 20px;
-}
-
-.user-profile {
-  padding: 20px;
-  border-top: 1px solid rgba(255,255,255,0.1);
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background-color: #fff;
-  color: #0d5c3a;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: bold;
-}
-
-.user-info {
-  flex: 1;
-}
-
-.user-name {
-  font-weight: 600;
-  font-size: 14px;
-}
-
-.user-role {
-  font-size: 12px;
-  opacity: 0.8;
-}
-
-/* Main Content */
-.main-content {
-  margin-left: 250px;
-  flex: 1;
-  padding: 40px;
-  background-color: #f5f5f5;
-}
-
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 30px;
-}
-
-.page-header h1 {
-  font-size: 32px;
-  color: #1a1a1a;
-  margin-bottom: 5px;
-}
-
-.subtitle {
-  color: #666;
-  font-size: 14px;
-}
-
-.btn-new-finca {
-  background-color: #0d5c3a;
-  color: white;
-  border: none;
-  padding: 12px 24px;
-  border-radius: 8px;
-  font-weight: 600;
-  font-size: 14px;
-  cursor: pointer;
-  transition: all 0.3s;
-}
-
-.btn-new-finca:hover {
-  background-color: #0a4a2e;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(13, 92, 58, 0.3);
-}
-
-/* Search and Filter Bar */
 .search-filter-bar {
   display: flex;
   gap: 15px;
-  margin-bottom: 30px;
+  margin-top: 20px;
+  margin-bottom: 25px;
+  padding: 15px;
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+  align-items: center;
 }
 
 .search-box {
   flex: 1;
-  position: relative;
   display: flex;
   align-items: center;
-  background: white;
+  background: #f8f9fa;
   border-radius: 8px;
-  padding: 12px 15px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  padding: 0 15px;
+  border: 1px solid #e9ecef;
+  transition: all 0.3s ease;
 }
 
-.search-icon {
-  margin-right: 10px;
-  font-size: 16px;
-  color: #999;
+.search-box:focus-within {
+  background: #ffffff;
+  border-color: #0d5c3a;
+  box-shadow: 0 0 0 3px rgba(13, 92, 58, 0.1);
+}
+
+.search-box i {
+  color: #868e96;
+  font-size: 1.1rem;
 }
 
 .search-box input {
+  width: 100%;
   border: none;
-  outline: none;
-  flex: 1;
-  font-size: 14px;
+  background: transparent;
+  padding: 12px 10px;
+  font-size: 0.95rem;
   color: #333;
+  outline: none;
 }
 
 .search-box input::placeholder {
-  color: #999;
+  color: #adb5bd;
 }
 
 .filter-select {
-  background: white;
-  border: none;
   padding: 12px 15px;
+  border: 1px solid #e9ecef;
   border-radius: 8px;
-  font-size: 14px;
-  color: #333;
+  background-color: #f8f9fa;
+  color: #495057;
+  font-size: 0.95rem;
+  font-weight: 500;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-  min-width: 180px;
+  outline: none;
+  min-width: 200px;
+  transition: all 0.3s ease;
 }
 
-/* Fincas Grid */
+.filter-select:focus {
+  background-color: #ffffff;
+  border-color: #0d5c3a;
+  box-shadow: 0 0 0 3px rgba(13, 92, 58, 0.1);
+}
+
+
 .fincas-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
   gap: 25px;
+  margin-top: 20px;
 }
 
 .finca-card {
-  background: white;
+  background: #ffffff;
   border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-  transition: all 0.3s;
+  overflow: hidden; /* Imprescindible para que la imagen no se salga de los bordes redondeados */
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  display: flex;
+  flex-direction: column;
 }
 
 .finca-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
 }
 
-.finca-image {
-  width: 100%;
-  height: 180px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+/* Imagen y Estado */
+.finca-image-container {
   position: relative;
+  width: 100%;
+  height: 200px;
+  background-color: #f0f0f0;
 }
 
-.finca-image img {
+.finca-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
+.badge-estado {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  color: white;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+.badge-estado.activo { background-color: #28a745; }
+.badge-estado.pendiente { background-color: #ffc107; color: #333; }
+.badge-estado.inactivo { background-color: #dc3545; }
+
+/* Contenido de la Tarjeta */
 .finca-content {
   padding: 20px;
-}
-
-.finca-header {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 8px;
+  flex-direction: column;
+  flex-grow: 1;
 }
 
-.finca-header h3 {
-  font-size: 18px;
-  color: #1a1a1a;
+.finca-title {
+  margin: 0 0 8px 0;
+  font-size: 1.25rem;
+  color: #2c3e50;
   font-weight: 600;
-}
-
-.badge-status {
-  padding: 4px 12px;
-  border-radius: 12px;
-  font-size: 11px;
-  font-weight: 600;
-}
-
-.badge-status.active {
-  background-color: #e8f5e9;
-  color: #2e7d32;
-}
-
-.badge-status.pending {
-  background-color: #fff3e0;
-  color: #e65100;
-}
-
-.badge-status.inactive {
-  background-color: #f5f5f5;
-  color: #757575;
 }
 
 .finca-location {
   color: #666;
-  font-size: 13px;
+  font-size: 0.9rem;
   margin-bottom: 15px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
+/* Detalles (Hectáreas, Calificación, Precio) */
 .finca-details {
   margin-bottom: 15px;
+  border-top: 1px solid #f0f0f0;
+  padding-top: 15px;
 }
 
 .detail-row {
   display: flex;
   justify-content: space-between;
-  padding: 6px 0;
-  font-size: 13px;
+  margin-bottom: 10px;
+  font-size: 0.95rem;
 }
 
 .detail-label {
-  color: #666;
+  color: #7f8c8d;
 }
 
 .detail-value {
-  color: #1a1a1a;
   font-weight: 500;
+  color: #34495e;
 }
 
 .detail-value.price {
-  color: #4caf50;
+  color: #0d5c3a;
   font-weight: 700;
+  font-size: 1.1rem;
 }
 
+/* Descripción / Tags */
 .finca-tags {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-bottom: 15px;
+  margin-bottom: 20px;
 }
 
 .tag {
-  background-color: #f5f5f5;
-  color: #666;
-  padding: 4px 10px;
-  border-radius: 4px;
-  font-size: 11px;
+  background-color: #f0f7f4;
+  color: #0d5c3a;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 0.85rem;
   font-weight: 500;
+  display: inline-block;
 }
 
+/* Botones de Acción */
 .finca-actions {
-  display: flex;
-  gap: 8px;
-  padding-top: 15px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  margin-top: auto;
   border-top: 1px solid #f0f0f0;
+  padding-top: 15px;
 }
 
 .btn-action {
-  flex: 1;
-  padding: 8px 12px;
-  border: 1px solid #e0e0e0;
-  background: white;
+  padding: 8px;
+  border: none;
   border-radius: 6px;
-  font-size: 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
   cursor: pointer;
-  transition: all 0.3s;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 5px;
+  transition: all 0.2s;
 }
 
-.btn-action:hover {
-  background-color: #f5f5f5;
+.btn-view { background: #e3f2fd; color: #1976d2; }
+.btn-view:hover { background: #bbdefb; }
+
+.btn-edit { background: #fff3e0; color: #f57c00; }
+.btn-edit:hover { background: #ffe0b2; }
+
+.btn-delete { background: #ffebee; color: #d32f2f; }
+.btn-delete:hover { background: #ffcdd2; }
+
+
+/* Estilos para la Imagen */
+.finca-image-container {
+  position: relative;
+  width: 100%;
+  height: 200px;
+  overflow: hidden;
+  border-radius: 8px 8px 0 0;
 }
 
-.btn-view:hover {
-  border-color: #2196f3;
-  color: #2196f3;
+.finca-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* Esto evita que la imagen se estire feo */
 }
 
-.btn-edit:hover {
-  border-color: #ff9800;
-  color: #ff9800;
+.badge-estado {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: bold;
+  color: white;
+}
+.badge-estado.activo { background-color: #28a745; }
+.badge-estado.pendiente { background-color: #ffc107; color: #333; }
+.badge-estado.inactivo { background-color: #dc3545; }
+
+/* Estilos para el Modal de Edición */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
 }
 
-.btn-delete {
-  flex: 0;
-  padding: 8px;
+.modal-container {
+  background: white;
+  width: 500px;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
 }
 
-.btn-delete:hover {
-  border-color: #f44336;
-  color: #f44336;
-  background-color: #ffebee;
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
 }
 
-@media (max-width: 1400px) {
-  .fincas-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
+.modal-header h2 { margin: 0; font-size: 1.5rem; }
+.btn-close { background: none; border: none; font-size: 1.5rem; cursor: pointer; }
+
+.form-group { margin-bottom: 15px; }
+.form-group label { display: block; margin-bottom: 5px; font-weight: 500; font-size: 14px;}
+.form-control { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; }
+
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 25px;
 }
 
-@media (max-width: 900px) {
-  .fincas-grid {
-    grid-template-columns: 1fr;
-  }
-}
+.btn-primary { background: #0d5c3a; color: white; padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; }
+.btn-secondary { background: #f0f0f0; color: #333; padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; }
+.btn-primary:disabled { background: #ccc; cursor: not-allowed; }

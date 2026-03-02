@@ -5,6 +5,7 @@ export interface Finca {
   ubicacion: string;
   extension: number;
   descripcion: string;
+  precio_base?: number;
   imagen?: string;
   estado: string;
   created_at?: string;

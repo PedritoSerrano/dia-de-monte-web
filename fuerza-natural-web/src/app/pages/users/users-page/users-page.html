@@ -3,9 +3,11 @@
     <h1>Gestión de Usuarios</h1>
     <p class="subtitle">Administra todos los usuarios de la plataforma</p>
   </div>
+  <button class="btn-logout" (click)="cerrarSesion()">
+    <i class="bi bi-box-arrow-right"></i> Cerrar sesión
+  </button>
 </header>
 
-<!-- Stats Cards -->
 <div class="stats-grid">
   <div class="stat-card">
     <div class="stat-header">
@@ -40,21 +42,19 @@
   </div>
 </div>
 
-<!-- Search and Filter -->
 <div class="search-filter-bar">
   <div class="search-box">
     <i class="bi bi-search"></i>
-    <input type="text" placeholder="Buscar por nombre o email..." [(ngModel)]="filtroTexto">
+    <input type="text" placeholder="Buscar por nombre, apellidos o email..." [(ngModel)]="filtroTexto">
   </div>
   <select class="filter-select" [(ngModel)]="filtroTipo">
-    <option value="">Todos los tipos</option>
+    <option value="">Todos los roles</option>
     <option value="cazador">Cazador</option>
     <option value="propietario">Propietario</option>
     <option value="visitante">Visitante</option>
   </select>
 </div>
 
-<!-- Users Table -->
 <div class="card">
   <h2 class="card-title">Lista de Usuarios</h2>
   
@@ -73,11 +73,10 @@
             <th>Usuario</th>
             <th>Tipo</th>
             <th>Registro</th>
-            <th>Reservas</th>
+            <th class="text-center">Reservas</th>
             <th>Calificación</th>
-            <th>Fincas</th>
             <th>Estado</th>
-            <th>Acciones</th>
+            <th class="text-center">Acciones</th>
           </tr>
         </thead>
         <tbody>
@@ -89,8 +88,8 @@
                   <div>
                     <div class="user-name-main">{{ getNombre(usuario) }} {{ getApellidos(usuario) }}</div>
                     <div class="user-email">{{ usuario.email }}</div>
-                    @if (usuario.telefono) {
-                      <div class="user-phone">{{ usuario.telefono }}</div>
+                    @if (getTelefono(usuario)) {
+                      <div class="user-phone">{{ getTelefono(usuario) }}</div>
                     }
                   </div>
                 </div>
@@ -99,18 +98,14 @@
                 <span class="badge-type" [ngClass]="getTipo(usuario)">{{ getTipo(usuario) | titlecase }}</span>
               </td>
               <td>
-                <i class="bi bi-calendar"></i> {{ getFechaRegistro(usuario) | date: 'yyyy-MM-dd' }}
+                <i class="bi bi-calendar date-icon"></i> {{ getFechaRegistro(usuario) | date: 'yyyy-MM-dd' }}
               </td>
-              <td class="text-center">{{ usuario.numero_reservas || 0 }}</td>
+              <td class="text-center">{{ getNumeroReservas(usuario) }}</td>
               <td>
-                <span class="rating">⭐ {{ getCalificacionPromedio(usuario) | number: '1.1-1' }}</span>
-              </td>
-              <td class="text-center">
-                @if (getTipo(usuario) === 'propietario') {
-                  <span>-</span>
-                }
-                @if (getTipo(usuario) !== 'propietario') {
-                  <span>-</span>
+                @if (getCalificacionPromedio(usuario) !== null) {
+                  <span class="rating">⭐ {{ getCalificacionPromedio(usuario) | number: '1.1-1' }}</span>
+                } @else {
+                  <span style="color:#aaa; font-size:0.85em;">Sin valoraciones</span>
                 }
               </td>
               <td>
@@ -118,20 +113,21 @@
               </td>
               <td>
                 <div class="action-buttons">
-                  <button class="btn-icon btn-view" title="Ver" (click)="verDetalle(usuario.id!)"><i class="bi bi-eye"></i></button>
-                  <button class="btn-icon btn-edit" title="Editar" (click)="editarUsuario(usuario.id!)"><i class="bi bi-pencil"></i></button>
+                  <button class="btn-icon btn-view" title="Ver Detalles" (click)="verDetalle(usuario.id!)"><i class="bi bi-eye"></i></button>
+                  <button class="btn-icon btn-edit" title="Editar Usuario" (click)="editarUsuario(usuario.id!)"><i class="bi bi-pencil"></i></button>
+                  
                   @if (getEstado(usuario) === 'activo') {
                     <button class="btn-icon btn-suspend" title="Suspender" (click)="cambiarEstado(usuario.id!, 'suspendido')"><i class="bi bi-ban"></i></button>
+                  } @else if (getEstado(usuario) === 'suspendido') {
+                    <button class="btn-icon btn-activate" title="Activar" (click)="cambiarEstado(usuario.id!, 'activo')"><i class="bi bi-check-circle"></i></button>
                   }
-                  @if (getEstado(usuario) === 'suspendido') {
-                    <button class="btn-icon btn-activate" title="Activar" (click)="cambiarEstado(usuario.id!, 'activo')"><i class="bi bi-check-circle-fill"></i></button>
-                  }
+                  <button class="btn-icon btn-delete" title="Eliminar" (click)="eliminarUsuario(usuario.id!)"><i class="bi bi-trash"></i></button>
                 </div>
               </td>
             </tr>
           } @empty {
             <tr>
-              <td colspan="8" style="text-align: center; padding: 20px;">No se encontraron usuarios</td>
+              <td colspan="7" class="text-center" style="padding: 30px; color: #666;">No se encontraron usuarios</td>
             </tr>
           }
         </tbody>
@@ -140,69 +136,121 @@
   }
 </div>
 
-<!-- Modal de Detalles del Usuario -->
-@if (mostrarModal && usuarioSeleccionado) {
-  <div class="modal-overlay" (click)="cerrarModal()">
-    <div class="modal-container" (click)="$event.stopPropagation()">
+@if (mostrarModalDetalle && usuarioSeleccionado) {
+  <div class="modal-overlay">
+    <div class="modal-container">
       <div class="modal-header">
         <h2>Detalles del Usuario</h2>
-        <button class="btn-close" (click)="cerrarModal()">✕</button>
+        <button class="btn-close" (click)="cerrarModalDetalle()">✕</button>
       </div>
-      
+  
       <div class="modal-body">
-        <div class="detail-section">
-          <div class="detail-avatar">
-            {{ getInitials(getNombre(usuarioSeleccionado), getApellidos(usuarioSeleccionado)) }}
-          </div>
-          <h3>{{ getNombre(usuarioSeleccionado) }} {{ getApellidos(usuarioSeleccionado) }}</h3>
-        </div>
-
         <div class="detail-grid">
+          <div class="detail-item">
+            <label>Nombre Completo:</label>
+            <span>{{ getNombre(usuarioSeleccionado) }} {{ getApellidos(usuarioSeleccionado) }}</span>
+          </div>
           <div class="detail-item">
             <label>Email:</label>
             <span>{{ usuarioSeleccionado.email }}</span>
           </div>
-
           <div class="detail-item">
             <label>Teléfono:</label>
-            <span>{{ usuarioSeleccionado.telefono || 'No especificado' }}</span>
+            <span>{{ getTelefono(usuarioSeleccionado) || 'No especificado' }}</span>
           </div>
-
           <div class="detail-item">
-            <label>Tipo:</label>
+            <label>Rol:</label>
             <span class="badge-type" [ngClass]="getTipo(usuarioSeleccionado)">{{ getTipo(usuarioSeleccionado) | titlecase }}</span>
           </div>
-
           <div class="detail-item">
             <label>Estado:</label>
             <span class="badge" [ngClass]="getEstadoClass(getEstado(usuarioSeleccionado))">{{ getEstado(usuarioSeleccionado) | titlecase }}</span>
           </div>
-
           <div class="detail-item">
             <label>Fecha de Registro:</label>
             <span>{{ getFechaRegistro(usuarioSeleccionado) | date: 'dd/MM/yyyy' }}</span>
           </div>
-
           <div class="detail-item">
             <label>Número de Reservas:</label>
-            <span>{{ usuarioSeleccionado.numero_reservas || 0 }}</span>
+            <span>{{ getNumeroReservas(usuarioSeleccionado) }}</span>
           </div>
-
           <div class="detail-item">
-            <label>Calificación Promedio:</label>
-            <span class="rating">⭐ {{ getCalificacionPromedio(usuarioSeleccionado) | number: '1.1-1' }}</span>
-          </div>
-
-          <div class="detail-item">
-            <label>ID de Usuario:</label>
-            <span>#{{ usuarioSeleccionado.id }}</span>
+            <label>Calificación:</label>
+            @if (getCalificacionPromedio(usuarioSeleccionado) !== null) {
+              <span class="rating">⭐ {{ getCalificacionPromedio(usuarioSeleccionado) | number: '1.1-1' }}</span>
+            } @else {
+              <span style="color:#aaa">Sin valoraciones</span>
+            }
           </div>
         </div>
       </div>
-
+  
       <div class="modal-footer">
-        <button class="btn-secondary" (click)="cerrarModal()">Cerrar</button>
-        <button class="btn-primary" (click)="editarUsuario(usuarioSeleccionado.id!)">Editar Usuario</button>
+        <button class="btn-secondary" (click)="cerrarModalDetalle()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (mostrarModalEdicion) {
+  <div class="modal-overlay">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h2>Editar Usuario</h2>
+        <button class="btn-close" (click)="cerrarModalEdicion()">✕</button>
+      </div>
+  
+      <div class="modal-body">
+        <form class="user-form">
+          <div class="form-group row-2">
+            <div>
+              <label>Nombre</label>
+              <input type="text" name="nombre" [(ngModel)]="usuarioEnEdicion.nombre" class="form-control" placeholder="Ej: Juan">
+            </div>
+            <div>
+              <label>Apellidos</label>
+              <input type="text" name="apellidos" [(ngModel)]="usuarioEnEdicion.apellidos" class="form-control" placeholder="Ej: Pérez">
+            </div>
+          </div>
+  
+          <div class="form-group row-2">
+            <div>
+              <label>Email</label>
+              <input type="email" name="email" [(ngModel)]="usuarioEnEdicion.email" class="form-control" placeholder="correo@ejemplo.com">
+            </div>
+            <div>
+              <label>Teléfono</label>
+              <input type="text" name="telefono" [(ngModel)]="usuarioEnEdicion.telefono" class="form-control" placeholder="+34 600 000 000">
+            </div>
+          </div>
+  
+          <div class="form-group row-2">
+            <div>
+              <label>Tipo (Rol)</label>
+              <select name="tipo" [(ngModel)]="usuarioEnEdicion.tipo" class="form-control">
+                <option value="cazador">Cazador</option>
+                <option value="propietario">Propietario</option>
+                <option value="visitante">Visitante</option>
+                <option value="admin">Administrador</option>
+              </select>
+            </div>
+            <div>
+              <label>Estado</label>
+              <select name="estado" [(ngModel)]="usuarioEnEdicion.estado" class="form-control">
+                <option value="activo">Activo</option>
+                <option value="suspendido">Suspendido</option>
+                <option value="inactivo">Inactivo</option>
+              </select>
+            </div>
+          </div>
+        </form>
+      </div>
+  
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="cerrarModalEdicion()">Cancelar</button>
+        <button class="btn-primary" [disabled]="guardando" (click)="guardarEdicion()">
+          {{ guardando ? 'Guardando...' : 'Guardar Cambios' }}
+        </button>
       </div>
     </div>
   </div>

@@ -1,8 +1,14 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { UsuarioService } from '../../../services/usuario.services';
+import { AuthService } from '../../../services/auth.services';
+import { ValoracionService } from '../../../services/valoracion.services';
+import { ReservaService } from '../../../services/reserva.services';
 import { Usuario } from '../../../models/usuario';
+import { Valoracion } from '../../../models/valoracion';
+import { Reserva } from '../../../models/reserva';
 
 @Component({
   selector: 'app-users-page',
@@ -12,40 +18,56 @@ import { Usuario } from '../../../models/usuario';
 })
 export class UsersPage implements OnInit {
   usuarios: Usuario[] = [];
-  usuarioSeleccionado: Usuario | null = null;
-  mostrarModal = false;
+  valoraciones: Valoracion[] = [];
+  reservas: Reserva[] = [];
+  
+  // Usamos 'any' en las variables de edición/detalle para evitar errores de tipado estricto
+  usuarioSeleccionado: any = null;
+  mostrarModalDetalle = false;
+  
+  mostrarModalEdicion = false;
+  usuarioEnEdicion: any = this.usuarioVacio();
+  guardando = false;
+
   loading = false;
   error: string | null = null;
   filtroTexto = '';
   filtroTipo = '';
-  private valoracionesCache = new Map<number, number>();
 
-  constructor(private usuarioService: UsuarioService) {}
+  constructor(
+    private usuarioService: UsuarioService,
+    private authService: AuthService,
+    private valoracionService: ValoracionService,
+    private reservaService: ReservaService,
+    private router: Router
+  ) {}
 
   ngOnInit(): void {
     this.cargarUsuarios();
+    this.cargarValoraciones();
+    this.cargarReservas();
   }
 
-  get totalUsuarios(): number {
-    return this.usuarios.length;
+  cerrarSesion(): void {
+    this.authService.logout().subscribe({
+      next: () => this.router.navigate(['/']),
+      error: () => {
+        localStorage.removeItem('token');
+        this.router.navigate(['/']);
+      }
+    });
   }
 
-  get usuariosActivos(): number {
-    return this.usuarios.filter(u => u.estado === 'activo').length;
-  }
-
-  get propietarios(): number {
-    return this.usuarios.filter(u => u.tipo === 'propietario' || u.role === 'propietario').length;
-  }
-
-  get cazadores(): number {
-    return this.usuarios.filter(u => u.tipo === 'cazador' || u.role === 'cazador').length;
-  }
+  // --- GETTERS DE ESTADÍSTICAS ---
+  get totalUsuarios(): number { return this.usuarios.length; }
+  get usuariosActivos(): number { return this.usuarios.filter(u => this.getEstado(u) === 'activo').length; }
+  get propietarios(): number { return this.usuarios.filter(u => this.getTipo(u) === 'propietario').length; }
+  get cazadores(): number { return this.usuarios.filter(u => this.getTipo(u) === 'cazador').length; }
 
   get usuariosFiltrados(): Usuario[] {
     return this.usuarios.filter(u => {
-      const nombre = u.nombre || u.name || '';
-      const apellidos = u.apellidos || '';
+      const nombre = this.getNombre(u);
+      const apellidos = this.getApellidos(u);
       const email = u.email || '';
       
       const matchTexto = !this.filtroTexto || 
@@ -53,13 +75,134 @@ export class UsersPage implements OnInit {
         apellidos.toLowerCase().includes(this.filtroTexto.toLowerCase()) ||
         email.toLowerCase().includes(this.filtroTexto.toLowerCase());
       
-      const tipo = u.tipo || u.role;
+      const tipo = this.getTipo(u);
       const matchTipo = !this.filtroTipo || tipo === this.filtroTipo;
       
       return matchTexto && matchTipo;
     });
   }
 
+  cargarUsuarios(): void {
+    this.loading = true;
+    this.error = null;
+    this.usuarioService.getAll().subscribe({
+      next: (data) => {
+        this.usuarios = data;
+        this.loading = false;
+      },
+      error: (err) => {
+        this.error = 'Error al cargar los usuarios';
+        this.loading = false;
+        console.error('❌ Error:', err);
+      }
+    });
+  }
+
+  cargarValoraciones(): void {
+    this.valoracionService.getAll().subscribe({
+      next: (data) => { this.valoraciones = data; },
+      error: (err) => console.error('❌ Error al cargar valoraciones:', err)
+    });
+  }
+
+  cargarReservas(): void {
+    this.reservaService.getAll().subscribe({
+      next: (data) => { this.reservas = data; },
+      error: (err) => console.error('❌ Error al cargar reservas:', err)
+    });
+  }
+
+  // --- VER DETALLES ---
+  verDetalle(id: number): void {
+    const user = this.usuarios.find(u => u.id === id);
+    if (user) {
+      this.usuarioSeleccionado = { ...user };
+      this.mostrarModalDetalle = true;
+    }
+  }
+
+  cerrarModalDetalle(): void {
+    this.mostrarModalDetalle = false;
+    this.usuarioSeleccionado = null;
+  }
+
+  // --- EDITAR USUARIO ---
+  editarUsuario(id: number): void {
+    const user = this.usuarios.find(u => u.id === id);
+    if (user) {
+      this.usuarioEnEdicion = { ...user };
+      // Normalizamos el rol y el nombre por si Laravel lo llama diferente
+      this.usuarioEnEdicion.nombre = this.getNombre(user);
+      this.usuarioEnEdicion.tipo = this.getTipo(user);
+      this.mostrarModalEdicion = true;
+    }
+  }
+
+  cerrarModalEdicion(): void {
+    this.mostrarModalEdicion = false;
+    this.usuarioEnEdicion = this.usuarioVacio();
+  }
+
+  guardarEdicion(): void {
+    if (!this.usuarioEnEdicion.id) return;
+    
+    this.guardando = true;
+
+    const datosParaLaravel = { ...this.usuarioEnEdicion };
+
+    if (datosParaLaravel.nombre) {
+      datosParaLaravel.name = datosParaLaravel.nombre;
+    }
+    
+    if (datosParaLaravel.tipo) {
+      datosParaLaravel.role = datosParaLaravel.tipo;
+    }
+
+    this.usuarioService.update(this.usuarioEnEdicion.id, datosParaLaravel).subscribe({
+      next: () => {
+        this.cargarUsuarios(); 
+        this.cerrarModalEdicion();
+        this.guardando = false;
+      },
+      error: (err) => {
+        this.error = 'Error al actualizar el usuario. Revisa la consola.';
+        this.guardando = false;
+        console.error('❌ Error de Laravel al guardar:', err);
+      }
+    });
+  }
+
+  // --- ACCIONES RÁPIDAS ---
+  cambiarEstado(id: number, nuevoEstado: 'activo' | 'suspendido' | 'inactivo'): void {
+    const user = this.usuarios.find(u => u.id === id);
+    if (!user) return;
+
+    const accion = nuevoEstado === 'suspendido' ? 'suspender' : 'activar';
+    if (confirm(`¿Estás seguro de que deseas ${accion} a este usuario?`)) {
+      const usuarioActualizado = { ...user, estado: nuevoEstado };
+      this.usuarioService.update(id, usuarioActualizado).subscribe({
+        next: () => this.cargarUsuarios(),
+        error: (err) => {
+          this.error = `Error al ${accion} el usuario`;
+          console.error(err);
+        }
+      });
+    }
+  }
+
+  eliminarUsuario(id: number): void {
+    if (confirm('¿Estás seguro de eliminar permanentemente a este usuario? Esta acción no se puede deshacer.')) {
+      this.usuarioService.delete(id).subscribe({
+        next: () => this.cargarUsuarios(),
+        error: (err) => {
+          this.error = 'Error al eliminar el usuario';
+          console.error(err);
+        }
+      });
+    }
+  }
+
+  // --- HELPERS PARA EL HTML (Limpios de errores) ---
   getInitials(nombre: string, apellidos: string): string {
     const n = nombre || '';
     const a = apellidos || '';
@@ -67,24 +210,39 @@ export class UsersPage implements OnInit {
     return (n[0] || '') + (a[0] || '');
   }
 
-  getNombre(usuario: Usuario): string {
+  getNombre(usuario: any): string {
+    if (!usuario) return '';
     return usuario.nombre || usuario.name || 'Sin nombre';
   }
 
-  getApellidos(usuario: Usuario): string {
+  getApellidos(usuario: any): string {
+    if (!usuario) return '';
     return usuario.apellidos || '';
   }
 
-  getTipo(usuario: Usuario): string {
+  getTelefono(usuario: any): string {
+    if (!usuario) return '';
+    return usuario.telefono || '';
+  }
+
+  getTipo(usuario: any): string {
+    if (!usuario) return '';
     return usuario.tipo || usuario.role || 'usuario';
   }
 
-  getFechaRegistro(usuario: Usuario): string {
+  getFechaRegistro(usuario: any): string {
+    if (!usuario) return '';
     return usuario.fecha_registro || usuario.created_at || '';
   }
 
-  getEstado(usuario: Usuario): string {
+  getEstado(usuario: any): string {
+    if (!usuario) return '';
     return usuario.estado || 'activo';
+  }
+
+  getNumeroReservas(usuario: any): number {
+    if (!usuario?.id) return 0;
+    return this.reservas.filter(r => r.id_usuario === usuario.id).length;
   }
 
   getEstadoClass(estado: string): string {
@@ -96,104 +254,15 @@ export class UsersPage implements OnInit {
     return estadoMap[estado] || 'badge-active';
   }
 
-  getCalificacionPromedio(usuario: Usuario): number {
-    // Usamos cache para que la valoración no cambie en cada render
-    if (!usuario.id) return 4.0;
-    
-    if (!this.valoracionesCache.has(usuario.id)) {
-      // Generamos una valoración fija basada en el ID del usuario
-      const valoracion = 3.5 + ((usuario.id % 15) / 10);
-      this.valoracionesCache.set(usuario.id, valoracion);
-    }
-    
-    return this.valoracionesCache.get(usuario.id) || 4.0;
+  getCalificacionPromedio(usuario: any): number | null {
+    if (!usuario?.id) return null;
+    const vals = this.valoraciones.filter(v => v.id_usuario === usuario.id);
+    if (!vals.length) return null;
+    const suma = vals.reduce((acc, v) => acc + v.puntuacion, 0);
+    return Math.round((suma / vals.length) * 10) / 10;
   }
 
-  cargarUsuarios(): void {
-    this.loading = true;
-    this.error = null;
-    this.usuarioService.getAll().subscribe({
-      next: (data) => {
-        console.log('📊 Usuarios cargados:', data);
-        this.usuarios = data;
-        this.loading = false;
-      },
-      error: (err) => {
-        this.error = 'Error al cargar los usuarios';
-        this.loading = false;
-        console.error('❌ Error al cargar usuarios:', err);
-      }
-    });
-  }
-
-  verDetalle(id: number): void {
-    console.log('👁️ Viendo detalle del usuario:', id);
-    this.usuarioService.getById(id).subscribe({
-      next: (data) => {
-        console.log('📋 Detalles cargados:', data);
-        this.usuarioSeleccionado = data;
-        this.mostrarModal = true;
-      },
-      error: (err) => {
-        this.error = 'Error al cargar el usuario';
-        console.error('❌ Error al cargar detalles:', err);
-      }
-    });
-  }
-
-  editarUsuario(id: number): void {
-    console.log('✏️ Editando usuario:', id);
-    const usuario = this.usuarios.find(u => u.id === id);
-    if (usuario) {
-      this.usuarioSeleccionado = { ...usuario };
-      this.mostrarModal = true;
-    }
-  }
-
-  cerrarModal(): void {
-    this.mostrarModal = false;
-    this.usuarioSeleccionado = null;
-  }
-
-  eliminarUsuario(id: number): void {
-    if (confirm('¿Estás seguro de eliminar este usuario?')) {
-      this.usuarioService.delete(id).subscribe({
-        next: () => {
-          this.cargarUsuarios();
-        },
-        error: (err) => {
-          this.error = 'Error al eliminar el usuario';
-          console.error(err);
-        }
-      });
-    }
-  }
-
-  actualizarUsuario(id: number, usuario: Usuario): void {
-    this.usuarioService.update(id, usuario).subscribe({
-      next: (data) => {
-        this.cargarUsuarios();
-        this.usuarioSeleccionado = null;
-      },
-      error: (err) => {
-        this.error = 'Error al actualizar el usuario';
-        console.error(err);
-      }
-    });
-  }
-
-  cambiarEstado(id: number, nuevoEstado: "activo" | "suspendido" | "inactivo"): void {
-    console.log(`🔄 Cambiando estado del usuario ${id} a: ${nuevoEstado}`);
-    const confirmacion = nuevoEstado === 'suspendido' 
-      ? confirm('¿Estás seguro de suspender este usuario?')
-      : confirm('¿Estás seguro de activar este usuario?');
-    
-    if (!confirmacion) return;
-    
-    const usuario = this.usuarios.find(u => u.id === id);
-    if (usuario) {
-      usuario.estado = nuevoEstado;
-      this.actualizarUsuario(id, usuario);
-    }
+  private usuarioVacio(): any {
+    return { email: '', estado: 'activo' };
   }
 }
