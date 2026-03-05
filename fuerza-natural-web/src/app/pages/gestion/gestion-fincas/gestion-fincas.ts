@@ -2,9 +2,8 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { FincaService } from '../../../services/finca.services';
-import { ValoracionService } from '../../../services/valoracion.services';
 import { Finca } from '../../../models/finca';
-import { Valoracion } from '../../../models/valoracion';
+import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-gestion-fincas',
@@ -14,8 +13,7 @@ import { Valoracion } from '../../../models/valoracion';
 })
 export class GestionFincas implements OnInit {
   fincas: Finca[] = [];
-  valoraciones: Valoracion[] = [];
-  
+
   loading = false;
   error: string | null = null;
   filtroTexto = '';
@@ -26,14 +24,10 @@ export class GestionFincas implements OnInit {
   fincaEnEdicion: Finca = this.fincaVacia();
   guardando = false;
 
-  constructor(
-    private fincaService: FincaService,
-    private valoracionService: ValoracionService
-  ) {}
+  constructor(private fincaService: FincaService) {}
 
   ngOnInit(): void {
     this.cargarFincas();
-    this.cargarValoraciones();
   }
 
   get fincasFiltradas(): Finca[] {
@@ -53,7 +47,11 @@ export class GestionFincas implements OnInit {
     this.error = null;
     this.fincaService.getAll().subscribe({
       next: (data) => {
-        this.fincas = data;
+        this.fincas = data.map((f: any) => ({
+          ...f,
+          estado: f.estado === 'activa' ? 'activo' : f.estado === 'inactiva' ? 'inactivo' : f.estado,
+          imagen: this.resolverImagen(f),
+        }));
         this.loading = false;
       },
       error: (err) => {
@@ -64,17 +62,7 @@ export class GestionFincas implements OnInit {
     });
   }
 
-  cargarValoraciones(): void {
-    this.valoracionService.getAll().subscribe({
-      next: (data) => {
-        this.valoraciones = data;
-      },
-      error: (err) => console.error('Error al cargar valoraciones:', err)
-    });
-  }
-
   verDetalle(id: number): void {
-    console.log('Viendo detalle de la finca:', id);
     alert('Próximamente: Vista detallada de la finca');
   }
 
@@ -134,15 +122,28 @@ export class GestionFincas implements OnInit {
   }
 
   // --- HELPERS PARA LAS TARJETAS ---
-  obtenerValoracionPromedio(fincaId: number): number {
-    const valoracionesFinca = this.valoraciones.filter((v: any) => v.id_finca === fincaId);
-    if (valoracionesFinca.length === 0) return 0;
-    const suma = valoracionesFinca.reduce((acc: any, curr: any) => acc + curr.puntuacion, 0);
-    return suma / valoracionesFinca.length;
+  /** Obtiene la primera imagen y construye la URL absoluta si es ruta relativa (subida desde Flutter) */
+  private resolverImagen(f: any): string {
+    const raw: string =
+      (Array.isArray(f.imagenes) && f.imagenes.length > 0 ? f.imagenes[0] : '') ||
+      f.imagen || '';
+
+    if (!raw) return '';
+    if (raw.startsWith('http')) return raw;
+
+    // Las fotos del móvil llegan como "/storage/fincas/foto.jpg"
+    // Solo añadimos el origen del servidor, sin duplicar "/storage"
+    const serverBase = environment.apiUrl.replace('/api', '');
+    return serverBase + (raw.startsWith('/') ? raw : '/' + raw);
   }
 
-  obtenerCantidadValoraciones(fincaId: number): number {
-    return this.valoraciones.filter((v: any) => v.id_finca === fincaId).length;
+  // El API ya devuelve valoracion_avg y valoracion_count directamente en la finca
+  obtenerValoracionPromedio(finca: Finca): number {
+    return Number(finca.valoracion_avg) || 0;
+  }
+
+  obtenerCantidadValoraciones(finca: Finca): number {
+    return Number(finca.valoracion_count) || 0;
   }
 
   private fincaVacia(): Finca {

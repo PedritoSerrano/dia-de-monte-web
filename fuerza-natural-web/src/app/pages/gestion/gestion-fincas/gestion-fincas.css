@@ -116,9 +116,11 @@
   box-shadow: 0 2px 5px rgba(0,0,0,0.2);
 }
 
-.badge-estado.activo { background-color: #28a745; }
+.badge-estado.activo,
+.badge-estado.activa { background-color: #28a745; }
 .badge-estado.pendiente { background-color: #ffc107; color: #333; }
-.badge-estado.inactivo { background-color: #dc3545; }
+.badge-estado.inactivo,
+.badge-estado.inactiva { background-color: #dc3545; }
 
 /* Contenido de la Tarjeta */
 .finca-content {
@@ -247,9 +249,11 @@
   font-weight: bold;
   color: white;
 }
-.badge-estado.activo { background-color: #28a745; }
+.badge-estado.activo,
+.badge-estado.activa { background-color: #28a745; }
 .badge-estado.pendiente { background-color: #ffc107; color: #333; }
-.badge-estado.inactivo { background-color: #dc3545; }
+.badge-estado.inactivo,
+.badge-estado.inactiva { background-color: #dc3545; }
 
 /* Estilos para el Modal de Edición */
 .modal-overlay {
@@ -299,3 +303,9 @@
 .btn-primary { background: #0d5c3a; color: white; padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; }
 .btn-secondary { background: #f0f0f0; color: #333; padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; }
 .btn-primary:disabled { background: #ccc; cursor: not-allowed; }
+
+textarea.form-control {
+  resize: vertical;
+  font-family: inherit;
+  font-size: 0.95rem;
+}

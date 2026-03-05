@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { forkJoin } from 'rxjs';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { FincaService } from '../../../services/finca.services';
 import { UsuarioService } from '../../../services/usuario.services';
 import { ReservaService } from '../../../services/reserva.services';
@@ -71,7 +72,7 @@ export class DashboardPage implements OnInit {
       usuarios: this.usuarioService.getAll(),
       reservas: this.reservaService.getAll(),
       eventos: this.eventoService.getAll(),
-      valoraciones: this.valoracionService.getAll()
+      valoraciones: this.valoracionService.getAll().pipe(catchError(() => of([])))
     }).subscribe({
       next: (data) => {
         // 1. Totales Reales

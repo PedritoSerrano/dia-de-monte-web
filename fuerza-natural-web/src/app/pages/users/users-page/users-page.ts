@@ -192,7 +192,7 @@ export class UsersPage implements OnInit {
 
   eliminarUsuario(id: number): void {
     if (confirm('¿Estás seguro de eliminar permanentemente a este usuario? Esta acción no se puede deshacer.')) {
-      this.usuarioService.delete(id).subscribe({
+      this.usuarioService.deleteConRevocacion(id).subscribe({
         next: () => this.cargarUsuarios(),
         error: (err) => {
           this.error = 'Error al eliminar el usuario';

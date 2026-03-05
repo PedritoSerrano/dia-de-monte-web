@@ -130,6 +130,16 @@ Actualizar usuario
 #### DELETE `/api/usuarios/:id`
 Eliminar usuario
 
+#### POST `/api/usuarios/:id/revocar-sesiones`
+**⚠️ Requerido para expulsar al usuario de la app Flutter.**
+Revoca todos los tokens activos del usuario (Laravel Sanctum: `$user->tokens()->delete()`).
+```json
+Response (200): { "message": "Sesiones revocadas" }
+```
+> Si este endpoint no existe, asegúrate de que el método `destroy` del `UsuarioController`
+> ejecute `$user->tokens()->delete()` **antes** de `$user->delete()`, o que la tabla
+> `personal_access_tokens` tenga `ON DELETE CASCADE` sobre `tokenable_id`.
+
 ---
 
 ### Reservas

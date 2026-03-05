@@ -7,7 +7,10 @@ export interface Finca {
   descripcion: string;
   precio_base?: number;
   imagen?: string;
+  imagenes?: string[];
   estado: string;
+  valoracion_avg?: number | string;
+  valoracion_count?: number;
   created_at?: string;
   updated_at?: string;
 }

@@ -12,9 +12,9 @@
   </div>
   <select class="filter-select" [(ngModel)]="filtroEstado">
     <option value="">Todos los estados</option>
-    <option value="activo">Activa</option>
+    <option value="activo">Activo</option>
     <option value="pendiente">Pendiente</option>
-    <option value="inactivo">Inactiva</option>
+    <option value="inactivo">Inactivo</option>
   </select>
 </div>
 
@@ -32,9 +32,10 @@
         
         <div class="finca-image-container">
           <img 
-            [src]="finca.imagen || 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=800&q=80'" 
+            [src]="finca.imagen || 'assets/no-image.jpg'" 
             [alt]="finca.nombre" 
-            class="finca-img">
+            class="finca-img"
+            (error)="$any($event.target).src='https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=800&q=80'">
           <span class="badge-estado" [ngClass]="finca.estado">{{ finca.estado | titlecase }}</span>
         </div>
 
@@ -49,7 +50,7 @@
             </div>
             <div class="detail-row">
               <span class="detail-label">Calificación:</span>
-              <span class="detail-value">⭐ {{ obtenerValoracionPromedio(finca.id!) | number: '1.1-1' }} ({{ obtenerCantidadValoraciones(finca.id!) }})</span>
+              <span class="detail-value">⭐ {{ obtenerValoracionPromedio(finca) | number: '1.1-1' }} ({{ obtenerCantidadValoraciones(finca) }})</span>
             </div>
             <div class="detail-row">
               <span class="detail-label">Precio base:</span>
@@ -62,8 +63,7 @@
           </div>
 
           <div class="finca-actions">
-            <button class="btn-action btn-view" (click)="verDetalle(finca.id!)"><i class="bi bi-eye"></i> Ver</button>
-            <button class="btn-action btn-edit" (click)="abrirEdicion(finca)"><i class="bi bi-pencil"></i> Editar</button>
+            <button class="btn-action btn-view" (click)="abrirEdicion(finca)"><i class="bi bi-pencil"></i> Editar</button>
             <button class="btn-action btn-delete" (click)="eliminarFinca(finca.id!)"><i class="bi bi-trash"></i> Eliminar</button>
           </div>
         </div>
@@ -91,24 +91,40 @@
           <input type="text" name="nombre" [(ngModel)]="fincaEnEdicion.nombre" class="form-control">
         </div>
 
+        <div class="form-group">
+          <label>Ubicación</label>
+          <input type="text" name="ubicacion" [(ngModel)]="fincaEnEdicion.ubicacion" class="form-control" placeholder="Ej: Andalucía, España">
+        </div>
+
         <div class="form-group row-2">
+          <div>
+            <label>Extensión (ha)</label>
+            <input type="number" name="extension" [(ngModel)]="fincaEnEdicion.extension" class="form-control" placeholder="Ej: 25">
+          </div>
           <div>
             <label>Precio Base (€)</label>
             <input type="number" name="precio_base" [(ngModel)]="fincaEnEdicion.precio_base" class="form-control" placeholder="Ej: 150">
           </div>
-          <div>
-            <label>Estado</label>
-            <select name="estado" [(ngModel)]="fincaEnEdicion.estado" class="form-control">
-              <option value="activo">Activa</option>
-              <option value="pendiente">Pendiente</option>
-              <option value="inactivo">Inactiva</option>
-            </select>
-          </div>
         </div>
 
         <div class="form-group">
-          <label>URL de la Imagen</label>
-          <input type="text" name="imagen" [(ngModel)]="fincaEnEdicion.imagen" class="form-control" placeholder="https://ejemplo.com/foto.jpg">
+          <label>Descripción</label>
+          <textarea name="descripcion" [(ngModel)]="fincaEnEdicion.descripcion" class="form-control" rows="3" placeholder="Describe la finca..."></textarea>
+        </div>
+
+        <div class="form-group row-2">
+          <div>
+            <label>Estado</label>
+            <select name="estado" [(ngModel)]="fincaEnEdicion.estado" class="form-control">
+              <option value="activo">Activo</option>
+              <option value="pendiente">Pendiente</option>
+              <option value="inactivo">Inactivo</option>
+            </select>
+          </div>
+          <div>
+            <label>URL de la Imagen</label>
+            <input type="text" name="imagen" [(ngModel)]="fincaEnEdicion.imagen" class="form-control" placeholder="https://ejemplo.com/foto.jpg">
+          </div>
         </div>
       </form>
     </div>
