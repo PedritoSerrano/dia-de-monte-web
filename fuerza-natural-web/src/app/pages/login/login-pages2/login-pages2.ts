@@ -16,7 +16,6 @@ export class LoginPages2 implements OnInit {
   error: string | null = null;
   showPassword = false;
   showConfirmPassword = false;
-  activeTab: 'candidate' | 'employer' = 'candidate';
 
   constructor(
     private fb: FormBuilder,
@@ -53,10 +52,6 @@ export class LoginPages2 implements OnInit {
     this.showConfirmPassword = !this.showConfirmPassword;
   }
 
-  setTab(tab: 'candidate' | 'employer'): void {
-    this.activeTab = tab;
-  }
-
   register(): void {
     if (this.registerForm.invalid) {
       Object.keys(this.registerForm.controls).forEach(key => {
@@ -69,22 +64,19 @@ export class LoginPages2 implements OnInit {
     this.error = null;
 
     const { firstName, lastName, email, password, confirmPassword } = this.registerForm.value;
-    const roleMap: Record<string, string> = {
-      candidate: 'cazador',
-      employer: 'propietario'
-    };
     const data = {
       name: `${firstName} ${lastName}`,
       email,
       password,
       password_confirmation: confirmPassword,
-      role: roleMap[this.activeTab] ?? 'visitante'
+      tipo_usuario: 'admin',
+      role: 'admin'
     };
 
     this.authService.register(data).subscribe({
       next: () => {
         this.loading = false;
-        this.router.navigate(['/']);
+        this.router.navigate(['/register-success']);
       },
       error: (err) => {
         this.loading = false;

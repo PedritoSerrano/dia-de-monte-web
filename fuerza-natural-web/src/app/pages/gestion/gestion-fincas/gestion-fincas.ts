@@ -19,7 +19,6 @@ export class GestionFincas implements OnInit {
   filtroTexto = '';
   filtroEstado = '';
 
-  // Variables para el Modal de Edición
   mostrarModal = false;
   fincaEnEdicion: Finca = this.fincaVacia();
   guardando = false;
@@ -66,7 +65,6 @@ export class GestionFincas implements OnInit {
     alert('Próximamente: Vista detallada de la finca');
   }
 
-  // --- MÉTODOS DEL MODAL DE EDICIÓN ---
   abrirEdicion(finca: Finca): void {
     this.fincaEnEdicion = { ...finca };
     this.mostrarModal = true;
@@ -82,7 +80,6 @@ export class GestionFincas implements OnInit {
 
     this.guardando = true;
 
-    // Solo enviamos los campos que el backend acepta
     const payload: any = {
       nombre:      this.fincaEnEdicion.nombre,
       ubicacion:   this.fincaEnEdicion.ubicacion,
@@ -106,7 +103,6 @@ export class GestionFincas implements OnInit {
     });
   }
 
-  // --- MÉTODOS DE ELIMINACIÓN ---
   eliminarFinca(id: number): void {
     if (confirm('¿Estás seguro de que deseas eliminar esta finca? Esta acción no se puede deshacer.')) {
       this.fincaService.delete(id).subscribe({
@@ -121,8 +117,6 @@ export class GestionFincas implements OnInit {
     }
   }
 
-  // --- HELPERS PARA LAS TARJETAS ---
-  /** Obtiene la primera imagen y construye la URL absoluta si es ruta relativa (subida desde Flutter) */
   private resolverImagen(f: any): string {
     const raw: string =
       (Array.isArray(f.imagenes) && f.imagenes.length > 0 ? f.imagenes[0] : '') ||
@@ -131,13 +125,10 @@ export class GestionFincas implements OnInit {
     if (!raw) return '';
     if (raw.startsWith('http')) return raw;
 
-    // Las fotos del móvil llegan como "/storage/fincas/foto.jpg"
-    // Solo añadimos el origen del servidor, sin duplicar "/storage"
     const serverBase = environment.apiUrl.replace('/api', '');
     return serverBase + (raw.startsWith('/') ? raw : '/' + raw);
   }
 
-  // El API ya devuelve valoracion_avg y valoracion_count directamente en la finca
   obtenerValoracionPromedio(finca: Finca): number {
     return Number(finca.valoracion_avg) || 0;
   }

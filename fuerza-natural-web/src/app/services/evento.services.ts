@@ -17,7 +17,6 @@ export class EventoService {
   getAll(): Observable<Evento[]> {
     return this.http.get<any>(this.apiUrl).pipe(
       map(response => {
-        // Laravel puede devolver { data: [...] } o directamente el array
         return Array.isArray(response) ? response : (response.data || []);
       })
     );

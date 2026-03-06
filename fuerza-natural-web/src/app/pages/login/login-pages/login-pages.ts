@@ -57,6 +57,16 @@ export class LoginPages implements OnInit {
     this.authService.login(email, password).subscribe({
       next: (response) => {
         this.loading = false;
+        if (this.authService.isSuspended()) {
+          this.authService.clearLocalSession();
+          this.error = 'Tu cuenta está suspendida. Contacta con el soporte para más información.';
+          return;
+        }
+        if (!this.authService.isAdmin()) {
+          this.authService.clearLocalSession();
+          this.error = 'Acceso denegado. Solo los administradores pueden acceder a esta plataforma.';
+          return;
+        }
         this.router.navigate(['/dashboard']);
       },
       error: (err) => {
@@ -85,7 +95,6 @@ export class LoginPages implements OnInit {
       },
       error: (err) => {
         console.error(err);
-        // Aunque falle el logout en el servidor, limpiar localmente
         this.router.navigate(['/login']);
       }
     });

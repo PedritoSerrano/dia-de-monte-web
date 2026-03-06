@@ -18,6 +18,9 @@ export class AuthService {
         if (response.token) {
           localStorage.setItem('token', response.token);
         }
+        if (response.user) {
+          localStorage.setItem('user', JSON.stringify(response.user));
+        }
       }));
   }
 
@@ -28,7 +31,7 @@ export class AuthService {
   logout(): Observable<any> {
     return this.http.post(`${this.apiUrl}/logout`, {})
       .pipe(tap(() => {
-        localStorage.removeItem('token');
+        this.clearLocalSession();
       }));
   }
 
@@ -36,7 +39,31 @@ export class AuthService {
     return localStorage.getItem('token');
   }
 
+  getUser(): any {
+    const user = localStorage.getItem('user');
+    return user ? JSON.parse(user) : null;
+  }
+
   isAuthenticated(): boolean {
     return !!this.getToken();
+  }
+
+  isAdmin(): boolean {
+    const user = this.getUser();
+    if (!user) return false;
+    const role = user.tipo_usuario ?? user.role ?? user.tipo ?? '';
+    return role.toLowerCase() === 'admin';
+  }
+
+  isSuspended(): boolean {
+    const user = this.getUser();
+    if (!user) return false;
+    const estado = user.estado ?? user.status ?? '';
+    return estado.toLowerCase() === 'suspendido' || estado.toLowerCase() === 'suspended';
+  }
+
+  clearLocalSession(): void {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
   }
 }

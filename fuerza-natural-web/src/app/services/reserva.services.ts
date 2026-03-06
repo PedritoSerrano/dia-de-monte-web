@@ -17,7 +17,6 @@ export class ReservaService {
   getAll(): Observable<Reserva[]> {
     return this.http.get<any>(this.apiUrl).pipe(
       map(response => {
-        // Laravel puede devolver { data: [...] } o directamente el array
         return Array.isArray(response) ? response : (response.data || []);
       })
     );

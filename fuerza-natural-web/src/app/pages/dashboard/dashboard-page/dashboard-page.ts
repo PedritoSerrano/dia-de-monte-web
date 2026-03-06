@@ -32,7 +32,6 @@ export class DashboardPage implements OnInit {
   
   fincasStats = new Map<number, { reservas: number, ingresos: number }>();
   
-  // Variables calculadas reales para la vista
   ingresosMes = 0;
   crecimientoFincas = '+0 este mes';
   crecimientoReservas = '+0% vs mes anterior';
@@ -75,13 +74,11 @@ export class DashboardPage implements OnInit {
       valoraciones: this.valoracionService.getAll().pipe(catchError(() => of([])))
     }).subscribe({
       next: (data) => {
-        // 1. Totales Reales
         this.totalFincas = data.fincas.length;
         this.totalUsuarios = data.usuarios.length;
         this.totalReservas = data.reservas.length;
         this.totalEventos = data.eventos.length;
 
-        // 2. Estadísticas generales
         this.estadisticas.fincasActivas = data.fincas.filter(f => f.estado === 'activo').length;
         this.estadisticas.usuariosActivos = data.usuarios.filter(u => u.estado === 'activo').length;
         this.estadisticas.reservasPendientes = data.reservas.filter(r => r.estado === 'pendiente').length;
@@ -94,14 +91,12 @@ export class DashboardPage implements OnInit {
           this.estadisticas.promedioValoraciones = suma / data.valoraciones.length;
         }
 
-        // --- INICIO LÓGICA DE CRECIMIENTO DINÁMICO ---
         const now = new Date();
         const mesActual = now.getMonth();
         const anioActual = now.getFullYear();
         const mesAnterior = mesActual === 0 ? 11 : mesActual - 1;
         const anioAnterior = mesActual === 0 ? anioActual - 1 : anioActual;
 
-        // Usa fecha_reserva como fecha base (campo de negocio)
         const esDeEsteMes = (fecha: string) => {
           if (!fecha) return false;
           const d = new Date(fecha);
@@ -113,20 +108,16 @@ export class DashboardPage implements OnInit {
           return d.getMonth() === mesAnterior && d.getFullYear() === anioAnterior;
         };
 
-        // Fincas nuevas
         const fincasMes = data.fincas.filter(f => esDeEsteMes((f as any).created_at)).length;
         this.crecimientoFincas = `+${fincasMes} nuevas este mes`;
 
-        // Usuarios nuevos
         const usuariosMes = data.usuarios.filter(u => esDeEsteMes((u as any).created_at)).length;
         this.nuevosUsuarios = `+${usuariosMes} nuevos este mes`;
 
-        // Crecimiento Reservas (%)
         const resMesActual = data.reservas.filter(r => esDeEsteMes((r as any).fecha_reserva)).length;
         const resMesAnterior = data.reservas.filter(r => esDelMesAnterior((r as any).fecha_reserva)).length;
         this.crecimientoReservas = this.calcularPorcentaje(resMesActual, resMesAnterior);
 
-        // --- LÓGICA DE INGRESOS Y TOP FINCAS ---
         this.fincasStats.clear();
         this.ingresosMes = 0;
         let ingresosMesPasado = 0;
@@ -139,14 +130,12 @@ export class DashboardPage implements OnInit {
           const evento = data.eventos.find(e => e.id === reserva.id_evento);
           if (evento) {
             const precio = Number(evento.precio) || 0;
-            // Ingresos este mes por fecha_reserva
             if (esDeEsteMes((reserva as any).fecha_reserva)) {
               this.ingresosMes += precio;
             } else if (esDelMesAnterior((reserva as any).fecha_reserva)) {
               ingresosMesPasado += precio;
             }
 
-            // Sumar a la finca específica para el Top 5
             const idFinca = evento.id_finca;
             if (idFinca && this.fincasStats.has(idFinca)) {
               const stats = this.fincasStats.get(idFinca)!;
@@ -156,7 +145,6 @@ export class DashboardPage implements OnInit {
           }
         });
 
-        // Si no hay datos del mes actual, mostrar total acumulado de confirmadas
         if (this.ingresosMes === 0 && reservasConfirmadas.length > 0) {
           this.ingresosMes = reservasConfirmadas.reduce((acc, r) => {
             const ev = data.eventos.find(e => e.id === r.id_evento);
@@ -164,17 +152,14 @@ export class DashboardPage implements OnInit {
           }, 0);
         }
 
-        // Crecimiento Ingresos (%)
         this.crecimientoIngresos = this.calcularPorcentaje(this.ingresosMes, ingresosMesPasado);
 
-        // Top 5 Fincas Populares (ordenadas por número de reservas)
         this.fincasPopulares = [...data.fincas].sort((a, b) => {
           const resA = this.fincasStats.get(a.id!)?.reservas || 0;
           const resB = this.fincasStats.get(b.id!)?.reservas || 0;
           return resB - resA;
         }).slice(0, 5);
 
-        // 5 Reservas más recientes por fecha_reserva
         this.reservasRecientes = [...data.reservas]
           .sort((a, b) => new Date((b as any).fecha_reserva).getTime() - new Date((a as any).fecha_reserva).getTime())
           .slice(0, 5);
@@ -191,7 +176,6 @@ export class DashboardPage implements OnInit {
     });
   }
 
-  // Helper matemático para calcular los % de crecimiento
   calcularPorcentaje(actual: number, anterior: number): string {
     if (anterior === 0) {
       return actual > 0 ? '+100% vs mes anterior' : '0% vs mes anterior';
@@ -201,7 +185,6 @@ export class DashboardPage implements OnInit {
     return `${signo}${porcentaje.toFixed(1)}% vs mes anterior`;
   }
 
-  // --- Métodos del HTML ---
   obtenerNombreEvento(eventoId: number): string {
     const evento = this.eventosProximos.find(e => e.id === eventoId);
     return evento ? evento.titulo : 'Evento';

@@ -21,7 +21,6 @@ export class UsersPage implements OnInit {
   valoraciones: Valoracion[] = [];
   reservas: Reserva[] = [];
   
-  // Usamos 'any' en las variables de edición/detalle para evitar errores de tipado estricto
   usuarioSeleccionado: any = null;
   mostrarModalDetalle = false;
   
@@ -58,7 +57,6 @@ export class UsersPage implements OnInit {
     });
   }
 
-  // --- GETTERS DE ESTADÍSTICAS ---
   get totalUsuarios(): number { return this.usuarios.length; }
   get usuariosActivos(): number { return this.usuarios.filter(u => this.getEstado(u) === 'activo').length; }
   get propietarios(): number { return this.usuarios.filter(u => this.getTipo(u) === 'propietario').length; }
@@ -112,7 +110,6 @@ export class UsersPage implements OnInit {
     });
   }
 
-  // --- VER DETALLES ---
   verDetalle(id: number): void {
     const user = this.usuarios.find(u => u.id === id);
     if (user) {
@@ -126,12 +123,10 @@ export class UsersPage implements OnInit {
     this.usuarioSeleccionado = null;
   }
 
-  // --- EDITAR USUARIO ---
   editarUsuario(id: number): void {
     const user = this.usuarios.find(u => u.id === id);
     if (user) {
       this.usuarioEnEdicion = { ...user };
-      // Normalizamos el rol y el nombre por si Laravel lo llama diferente
       this.usuarioEnEdicion.nombre = this.getNombre(user);
       this.usuarioEnEdicion.tipo = this.getTipo(user);
       this.mostrarModalEdicion = true;
@@ -172,7 +167,6 @@ export class UsersPage implements OnInit {
     });
   }
 
-  // --- ACCIONES RÁPIDAS ---
   cambiarEstado(id: number, nuevoEstado: 'activo' | 'suspendido' | 'inactivo'): void {
     const user = this.usuarios.find(u => u.id === id);
     if (!user) return;
@@ -202,7 +196,6 @@ export class UsersPage implements OnInit {
     }
   }
 
-  // --- HELPERS PARA EL HTML (Limpios de errores) ---
   getInitials(nombre: string, apellidos: string): string {
     const n = nombre || '';
     const a = apellidos || '';
@@ -256,9 +249,27 @@ export class UsersPage implements OnInit {
 
   getCalificacionPromedio(usuario: any): number | null {
     if (!usuario?.id) return null;
-    const vals = this.valoraciones.filter(v => v.id_usuario === usuario.id);
+    const uid = usuario.id;
+
+    const vals = this.valoraciones.filter((v: any) => {
+      const idUsuario = v.id_usuario ?? v.user_id ?? v.usuario_id ?? v.id_user;
+      if (idUsuario !== undefined && idUsuario !== null) {
+        return Number(idUsuario) === Number(uid);
+      }
+      const idReserva = v.id_reserva ?? v.reserva_id;
+      if (idReserva !== undefined && idReserva !== null) {
+        const reserva = this.reservas.find((r: any) => Number(r.id) === Number(idReserva));
+        const idUsuarioReserva = reserva?.id_usuario ?? (reserva as any)?.user_id;
+        return idUsuarioReserva !== undefined && Number(idUsuarioReserva) === Number(uid);
+      }
+      return false;
+    });
+
     if (!vals.length) return null;
-    const suma = vals.reduce((acc, v) => acc + v.puntuacion, 0);
+    const suma = vals.reduce((acc: number, v: any) => {
+      const puntos = v.puntuacion ?? v.calificacion ?? v.rating ?? v.score ?? 0;
+      return acc + Number(puntos);
+    }, 0);
     return Math.round((suma / vals.length) * 10) / 10;
   }
 

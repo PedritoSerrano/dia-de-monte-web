@@ -15,14 +15,9 @@ export class UsuarioService {
   constructor(private http: HttpClient) {}
 
   getAll(): Observable<Usuario[]> {
-    console.log('🔵 Llamando a API de usuarios:', this.apiUrl);
     return this.http.get<any>(this.apiUrl).pipe(
       map(response => {
-        console.log('📦 Respuesta de API usuarios:', response);
-        // Laravel puede devolver { data: [...] } o directamente el array
-        const usuarios = Array.isArray(response) ? response : (response.data || []);
-        console.log('👥 Usuarios procesados:', usuarios);
-        return usuarios;
+        return Array.isArray(response) ? response : (response.data || []);
       })
     );
   }
@@ -43,20 +38,12 @@ export class UsuarioService {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 
-  /**
-   * Revoca todos los tokens activos del usuario (lo expulsa de Flutter/app móvil).
-   * El backend (Laravel Sanctum) debe exponer este endpoint.
-   * Si no existe, el DELETE del usuario ya debería hacer cascade delete de tokens.
-   */
   revocarSesiones(id: number): Observable<any> {
     return this.http
       .post(`${this.apiUrl}/${id}/revocar-sesiones`, {})
-      .pipe(catchError(() => of(null))); // No bloquea si el endpoint no existe
+      .pipe(catchError(() => of(null)));
   }
 
-  /**
-   * Elimina al usuario y previamente revoca sus sesiones activas.
-   */
   deleteConRevocacion(id: number): Observable<void> {
     return this.revocarSesiones(id).pipe(
       switchMap(() => this.delete(id))

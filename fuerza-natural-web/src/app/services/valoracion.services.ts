@@ -9,14 +9,13 @@ import { environment } from '../../environments/environment';
   providedIn: 'root'
 })
 export class ValoracionService {
-  private apiUrl = `${environment.apiUrl}/Valoracion`;
+  private apiUrl = `${environment.apiUrl}/valoraciones`;
 
   constructor(private http: HttpClient) {}
 
   getAll(): Observable<Valoracion[]> {
     return this.http.get<any>(this.apiUrl).pipe(
       map(response => {
-        // Laravel puede devolver { data: [...] } o directamente el array
         return Array.isArray(response) ? response : (response.data || []);
       })
     );

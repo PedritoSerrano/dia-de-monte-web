@@ -1,8 +1,7 @@
 import { Routes } from '@angular/router';
 import { LoginPages } from './pages/login/login-pages/login-pages';
 import { LoginPages2 } from './pages/login/login-pages2/login-pages2';
-import { LoginPages4 } from './pages/login/login-pages4/login-pages4';
-import { LoginPages7 } from './pages/login/login-pages7/login-pages7';
+import { RegisterSuccess } from './pages/login/register-success/register-success';
 import { DashboardPage } from './pages/dashboard/dashboard-page/dashboard-page';
 import { GestionFincas } from './pages/gestion/gestion-fincas/gestion-fincas';
 import { ReservaComponent } from './pages/reservas/reserva/reserva';
@@ -21,12 +20,8 @@ export const routes: Routes = [
         component: LoginPages2
     },
     {
-        path: 'forgot-password',
-        component: LoginPages4
-    },
-    {
-        path: 'reset-password',
-        component: LoginPages7
+        path: 'register-success',
+        component: RegisterSuccess
     },
     {
         path: '',

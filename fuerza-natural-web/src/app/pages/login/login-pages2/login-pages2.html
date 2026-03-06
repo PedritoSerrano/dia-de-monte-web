@@ -5,28 +5,11 @@
         <img src="/assets/logoFuerzaNatural.png" alt="Fuerza Natural" class="img-fluid mb-3" style="max-width: 400px;">
       </div>
 
-      <h2 class="text-center mb-4">Create Account</h2>
+      <h2 class="text-center mb-4">Crear cuenta administrador</h2>
 
       <div class="text-center mb-3">
-        <span class="text-muted">Already have an account? </span>
-        <a routerLink="/" class="link-custom">Login in</a>
-      </div>
-
-      <div class="tab-buttons">
-        <button 
-          type="button"
-          class="tab-btn" 
-          [class.active]="activeTab === 'candidate'"
-          (click)="setTab('candidate')">
-          <i class="bi bi-person-fill"></i> Candidate
-        </button>
-        <button 
-          type="button"
-          class="tab-btn"
-          [class.active]="activeTab === 'employer'"
-          (click)="setTab('employer')">
-          <i class="bi bi-building"></i> Employers
-        </button>
+        <span class="text-muted">¿Ya tienes cuenta? </span>
+        <a routerLink="/" class="link-custom">Iniciar sesión</a>
       </div>
 
       <!-- Error Alert -->
@@ -146,33 +129,6 @@
             </span>
           }
         </button>
-
-        <div class="text-center mb-3">
-          <span class="text-muted">----------------------------   or   ----------------------------</span>
-        </div>
-
-        <div class="row g-2">
-          <div class="col-6">
-            <button type="button" class="social-btn btn">
-              <img src="/assets/logoGoogle.png" alt="Google" style="width: 20px; height: 20px;"> Log in with Google
-            </button>
-          </div>
-          <div class="col-6">
-            <button type="button" class="social-btn btn">
-              <img src="/assets/logoFacebook.png" alt="Facebook" style="width: 20px; height: 20px;"> Log in with Facebook
-            </button>
-          </div>
-          <div class="col-6">
-            <button type="button" class="social-btn btn">
-              <img src="/assets/logoLinkedin.png" alt="LinkedIn" style="width: 20px; height: 20px;"> Log in with LinkedIn
-            </button>
-          </div>
-          <div class="col-6">
-            <button type="button" class="social-btn btn">
-              <img src="/assets/logoGithub.png" alt="GitHub" style="width: 20px; height: 20px;"> Log in with GitHub
-            </button>
-          </div>
-        </div>
       </form>
     </div>
   </div>

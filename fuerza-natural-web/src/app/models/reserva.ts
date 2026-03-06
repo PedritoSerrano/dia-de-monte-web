@@ -8,7 +8,6 @@ export interface Reserva {
   metodo_pago: string;
   created_at?: string;
   updated_at?: string;
-  // Relaciones cargadas por Laravel (with)
   usuario?: {
     id: number;
     name: string;

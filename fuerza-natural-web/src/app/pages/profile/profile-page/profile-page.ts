@@ -18,7 +18,6 @@ export class ProfilePage implements OnInit {
   error: string | null = null;
   success = false;
   
-  // Formulario de edición
   formulario: Partial<Usuario> = {};
 
   constructor(
@@ -34,12 +33,10 @@ export class ProfilePage implements OnInit {
     this.loading = true;
     this.error = null;
     
-    // Aquí deberías obtener el ID del usuario actual desde el token o el servicio de autenticación
-    // Por ahora, cargaremos todos los usuarios y tomaremos el primero como ejemplo
     this.usuarioService.getAll().subscribe({
       next: (data) => {
         if (data.length > 0) {
-          this.usuario = data[0]; // En producción, usar el ID del usuario autenticado
+          this.usuario = data[0];
           this.formulario = { ...this.usuario };
         }
         this.loading = false;
