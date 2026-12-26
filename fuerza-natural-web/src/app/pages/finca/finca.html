@@ -1,0 +1,93 @@
+<div class="pagina">
+  @if (error) {
+    <div class="vacio"><h1>{{ error }}</h1><p><a routerLink="/">Ver todas las jornadas</a></p></div>
+  } @else if (!finca) {
+    <div class="hueco grande"></div>
+  } @else {
+    <div class="fotos" [class.una]="(finca.imagenes?.length ?? 0) < 2">
+      <app-foto [imagenes]="finca.imagenes" [alt]="'Foto de ' + finca.nombre" />
+      @for (foto of otrasFotos; track foto) { <app-foto [imagenes]="[foto]" [alt]="'Otra foto de ' + finca.nombre" /> }
+    </div>
+
+    <div class="cuerpo">
+      <div class="datos">
+        <h1>{{ finca.nombre }}</h1>
+        <p class="lugar">{{ finca.ubicacion }}. {{ finca.extension | number: '1.0-0' }} hectáreas.
+          @if (finca.valoracion_count) { <span>★ {{ finca.valoracion_avg | number: '1.1-1' }} ({{ finca.valoracion_count }} {{ finca.valoracion_count === 1 ? 'reseña' : 'reseñas' }})</span> }
+        </p>
+        <p class="suave organiza">Organiza <a [routerLink]="['/organizador', finca.organizador.id]">{{ finca.organizador.nombre }}</a></p>
+
+        @if (finca.descripcion) { <p class="descripcion">{{ finca.descripcion }}</p> }
+
+        <dl class="ficha">
+          @if (finca.especies?.length) { <div><dt>Especies</dt><dd>{{ finca.especies!.join(', ') }}</dd></div> }
+          @if (finca.servicios?.length) { <div><dt>Servicios</dt><dd>{{ finca.servicios!.join(', ') }}</dd></div> }
+        </dl>
+
+        @if (normas.length) {
+          <h2>Normas de la finca</h2>
+          <ul class="normas">@for (n of normas; track $index) { <li>{{ n }}</li> }</ul>
+        }
+
+        @if (finca.latitud != null) {
+          <h2>Dónde está</h2>
+          <div class="mapa">@defer (on viewport) { <app-mapa-fincas [fincas]="[finca]" [elegida]="finca.id" /> } @placeholder { <div class="hueco"></div> }</div>
+          <p class="suave pequeno">El organizador te dará el punto exacto de reunión.</p>
+        }
+
+        @if (resenas.length) {
+          <h2>Lo que cuentan</h2>
+          <ul class="resenas">
+            @for (r of resenas; track r.id) {
+              <li><p class="nota"><strong>{{ r.usuario_nombre }}</strong> <span [attr.aria-label]="r.puntuacion + ' de 5'">{{ '★'.repeat(r.puntuacion) }}</span> <small class="suave">{{ r.fecha_valoracion | date: 'LLLL y' }}</small></p>@if (r.comentario) { <p>{{ r.comentario }}</p> }</li>
+            }
+          </ul>
+        }
+      </div>
+
+      <form class="reservar" id="reservar" (ngSubmit)="reservar()">
+        <h2>Reservar</h2>
+        @if (jornadas.length) {
+          <fieldset>
+            <legend>Jornadas abiertas</legend>
+            <!-- Con [disabled], Angular apagaría todo el grupo: las opciones comparten control. -->
+            @for (j of jornadas; track j.id) {
+              <label [class.elegida]="elegida === j.id" [class.completa]="!j.plazas_libres">
+                <input type="radio" name="jornada" [value]="j.id" [attr.disabled]="j.plazas_libres ? null : ''" [(ngModel)]="elegida">
+                <span><b>{{ dia(j.fecha) | date: "EEE d 'de' MMMM" }}</b><small>{{ j.tipo | tipoJornada }}, {{ j.plazas_libres === 0 ? 'completa' : j.plazas_libres === 1 ? 'queda una plaza' : 'quedan ' + j.plazas_libres + ' plazas' }}</small></span>
+                <strong>{{ j.precio | number: '1.0-2' }} €</strong>
+              </label>
+            }
+            @if (finca.admite_peticiones) {
+              <label [class.elegida]="elegida === 0"><input type="radio" name="jornada" [value]="0" [(ngModel)]="elegida"><span><b>Proponer otra fecha</b></span></label>
+            }
+          </fieldset>
+        } @else {
+          <p class="suave">{{ finca.admite_peticiones ? 'No hay jornadas publicadas, pero puedes proponer un día.' : 'Ahora mismo no tiene jornadas abiertas.' }}</p>
+        }
+
+        @if (elegida === 0 && finca.admite_peticiones) {
+          <div class="par">
+            <label class="campo">Día<input name="fecha" type="date" required [min]="hoy" [(ngModel)]="fecha"></label>
+            <label class="campo">Jornada
+              <select name="tipo" [(ngModel)]="tipo"><option value="monteria">Montería</option><option value="rececho">Rececho</option><option value="visita">Visita</option></select>
+            </label>
+          </div>
+        }
+
+        @if (jornadas.length || finca.admite_peticiones) {
+          <label class="campo">Personas<input name="personas" type="number" min="1" [max]="maximo" required [(ngModel)]="personas"></label>
+          <label class="campo">Mensaje para la finca (opcional)<textarea name="notas" rows="2" maxlength="500" [(ngModel)]="notas"></textarea></label>
+
+          <dl class="cuenta">
+            <div class="total"><dt>Total</dt><dd>{{ total | number: '1.0-2' }} €</dd></div>
+            @if (senal) { <div><dt>Señal al confirmarse</dt><dd>{{ senal | number: '1.0-2' }} €</dd></div> }
+          </dl>
+          @if (errorReserva) { <div class="aviso" role="alert">{{ errorReserva }}</div> }
+          <button class="boton" type="submit" [disabled]="guardando || elegida === null">{{ guardando ? 'Enviando...' : auth.isAuthenticated() ? 'Pedir reserva' : 'Entrar y reservar' }}</button>
+          <p class="suave pequeno">No pagas nada ahora. La finca confirma la reserva y te dice cómo pagarle. {{ textoCancelacion }}</p>
+        }
+      </form>
+    </div>
+  }
+</div>

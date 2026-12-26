@@ -1,13 +1,12 @@
 import { Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
-import { Sidebar } from '../sidebar/sidebar';
+import { RouterLink, RouterOutlet } from '@angular/router';
+import { PanelAvisos } from '../../../shared/avisos/avisos';
+import { Barra } from '../barra/barra';
 
 @Component({
   selector: 'app-admin-layout-component',
-  imports: [RouterOutlet, Sidebar],
+  imports: [Barra, PanelAvisos, RouterLink, RouterOutlet],
   templateUrl: './admin-layout-component.html',
   styleUrl: './admin-layout-component.css',
 })
-export class AdminLayoutComponent {
-
-}
+export class AdminLayoutComponent {}

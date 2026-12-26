@@ -1,0 +1,22 @@
+<header>
+  <a class="nombre" routerLink="/dashboard"><span class="marca" aria-hidden="true"></span><b>Fuerza Natural</b></a>
+
+  <nav aria-label="Principal">
+    @for (enlace of enlaces; track enlace.ruta) {
+      <a [routerLink]="enlace.ruta" routerLinkActive="actual" ariaCurrentWhenActive="page">
+        <i class="ph" [class]="enlace.icono" aria-hidden="true"></i>{{ enlace.texto }}
+        @if (enlace.ruta === '/reservas' && pendientes()) {
+          <span class="cuenta">{{ pendientes() }}<span class="solo-lector"> por responder</span></span>
+        }
+      </a>
+    }
+  </nav>
+
+  <div class="sesion">
+    <a routerLink="/" class="publica">Ver la web</a>
+    <a class="cuenta-propia" routerLink="/cuenta">{{ nombre }}</a>
+    <button class="icono" type="button" title="Cerrar sesión" aria-label="Cerrar sesión" (click)="cerrarSesion()">
+      <i class="ph ph-sign-out" aria-hidden="true"></i>
+    </button>
+  </div>
+</header>

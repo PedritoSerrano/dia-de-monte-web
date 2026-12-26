@@ -1,106 +1,113 @@
-<header class="page-header">
-  <h1>Dashboard</h1>
-</header>
-
-@if (loading) {
-<div class="loading-container" style="text-align: center; padding: 40px;">
-  <div class="spinner"
-    style="border: 4px solid #f3f3f3; border-top: 4px solid #3498db; border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite; margin: 0 auto;">
-  </div>
-  <p style="margin-top: 20px; color: #666;">Cargando datos...</p>
-</div>
-}
-
 @if (error) {
-<div class="error-container"
-  style="background: #fee; border: 1px solid #fcc; border-radius: 8px; padding: 20px; margin: 20px 0; color: #c33;">
-  <strong>⚠️ Error:</strong> {{ error }}
-  <p style="margin-top: 10px; font-size: 14px;">Abre la consola del navegador (F12) para más detalles.</p>
-</div>
-}
-
-@if (!loading && !error) {
-<div class="stats-grid">
-  <div class="stat-card">
-    <div class="stat-header">
-      <span class="stat-label">Total Fincas</span>
-      <span class="stat-icon green">🏔️</span>
+  <div class="pagina">
+    <div class="aviso" role="alert">
+      No se han podido cargar los datos.
+      <button class="boton claro mini" type="button" (click)="cargar()">Reintentar</button>
     </div>
-    <div class="stat-value">{{ totalFincas }}</div>
-    <div class="stat-change positive">{{ crecimientoFincas }}</div>
   </div>
+} @else {
+  <div class="portada">
+    <div class="izquierda">
+      @if (loading) {
+        <h1>Cargando las reservas</h1>
+        @for (n of [1, 2, 3]; track n) { <div class="hueco esperando"></div> }
+      } @else {
+        <h1>{{ titular }}</h1>
+        <p class="suave">{{ espera }}</p>
 
-  <div class="stat-card">
-    <div class="stat-header">
-      <span class="stat-label">Reservas Activas</span>
-      <span class="stat-icon blue">📅</span>
-    </div>
-    <div class="stat-value">{{ estadisticas.reservasConfirmadas }}</div>
-    <div class="stat-change positive">{{ crecimientoReservas }}</div>
-  </div>
+        <ul class="peticiones">
+          @for (r of pendientes.slice(0, visibles); track r.id) {
+            <li>
+              <app-foto [imagenes]="r.evento?.finca?.imagenes" />
+              <div>
+                <h2>{{ r | cliente }}, {{ r.numero_personas }} {{ r.numero_personas === 1 ? 'persona' : 'personas' }}</h2>
+                <p class="suave">{{ r.evento?.finca?.nombre ?? r.evento?.titulo }}<br>{{ r.evento?.tipo | tipoJornada }}, {{ r.evento?.fecha_inicio | date: "EEE d 'de' MMMM" }}</p>
+                @if (r.notas) { <p class="nota">“{{ r.notas }}”</p> }
+              </div>
+              <div class="respuesta">
+                <strong>{{ r.precio_total | number: '1.0-2' }} €</strong>
+                <button class="boton claro" type="button" [disabled]="respuesta.guardando()" (click)="responder(r, 'cancelada')">Rechazar</button>
+                <button class="boton" type="button" [disabled]="respuesta.guardando()" (click)="responder(r, 'confirmada')">Aceptar</button>
+              </div>
+            </li>
+          }
+        </ul>
+        @if (pendientes.length > visibles) {
+          <a class="mas" routerLink="/reservas" [queryParams]="{ estado: 'pendiente' }">Ver las {{ pendientes.length }} pendientes</a>
+        }
 
-  <div class="stat-card">
-    <div class="stat-header">
-      <span class="stat-label">Usuarios Registrados</span>
-      <span class="stat-icon purple">👥</span>
+        <dl class="cifras">
+          <div><dd>{{ ingresosMes | number: '1.0-0' }} €</dd><dt>confirmados en {{ hoy | date: 'LLLL' }}</dt></div>
+          <div><dd>{{ plazas.ocupadas }} de {{ plazas.total }}</dd><dt>plazas ocupadas desde hoy</dt></div>
+          <div><dd>{{ fincasActivas }}</dd><dt>{{ fincasActivas === 1 ? 'finca activa' : 'fincas activas' }}</dt></div>
+        </dl>
+      }
     </div>
-    <div class="stat-value">{{ totalUsuarios }}</div>
-    <div class="stat-change positive">{{ nuevosUsuarios }}</div>
-  </div>
 
-  <div class="stat-card">
-    <div class="stat-header">
-      <span class="stat-label">Ingresos Mes</span>
-      <span class="stat-icon green-money">💰</span>
-    </div>
-    <div class="stat-value">€{{ ingresosMes | number: '1.0-0' }}</div>
-    <div class="stat-change positive">{{ crecimientoIngresos }}</div>
-  </div>
-</div>
-
-<div class="content-grid">
-  <div class="card">
-    <h2 class="card-title">Reservas Recientes</h2>
-    @for (reserva of reservasRecientes; track reserva.id) {
-    <div class="reserva-item">
-      <div class="reserva-info">
-        <div class="reserva-name">{{ reserva.evento?.titulo || obtenerNombreEvento(reserva.id_evento) }}</div>
-        <div class="reserva-details">{{ (reserva.evento?.tipo || obtenerTipoEvento(reserva.id_evento)) | titlecase }} · {{ reserva.usuario?.name || ('Usuario #' + reserva.id_usuario) }}</div>
-        <div class="reserva-date">{{ (reserva.evento?.fecha_inicio || obtenerFechaEvento(reserva.id_evento)) | date: 'dd/MM/yyyy' }}</div>
-      </div>
-      <div class="reserva-right">
-        <div class="reserva-price">€{{ (reserva.evento?.precio || obtenerPrecioEvento(reserva.id_evento)) | number: '1.0-0' }}</div>
-        <span class="badge" [ngClass]="{
-              'badge-confirmed': reserva.estado === 'confirmada',
-              'badge-pending': reserva.estado === 'pendiente'
-            }">{{ reserva.estado | titlecase }}</span>
-      </div>
-    </div>
-    } @empty {
-    <div style="text-align: center; padding: 20px; color: #666;">
-      No hay reservas recientes
-    </div>
-    }
-  </div>
-
-  <div class="card">
-    <h2 class="card-title">Fincas Más Populares</h2>
-    @for (finca of fincasPopulares; track finca.id) {
-    <div class="finca-item">
-      <div class="finca-info">
-        <div class="finca-name">{{ finca.nombre }}</div>
-        <div class="finca-stats">
-          <span>{{ obtenerReservasFinca(finca.id!) }} reservas</span>
-          <span class="rating">⭐ {{ estadisticas.promedioValoraciones | number: '1.1-1' }}</span>
+    <section class="derecha" aria-label="Próximas jornadas">
+      @if (jornadas[0]; as j) {
+        <app-foto [imagenes]="j.evento.finca?.imagenes" />
+        <div class="texto">
+          <p>Próxima jornada, {{ cuando(j.evento) }}</p>
+          <h2>{{ j.evento.finca?.nombre ?? j.evento.titulo }}</h2>
+          <p>{{ j.evento.tipo | tipoJornada }}, {{ j.evento.fecha_inicio | date: "EEEE d 'de' MMMM" }}. {{ quedan(j.libres) }}.</p>
+          <ul>
+            @for (otra of jornadas.slice(1); track otra.evento.id) {
+              <li><time>{{ otra.evento.fecha_inicio | date: 'd MMM' }}</time><span>{{ otra.evento.finca?.nombre }}</span><small>{{ otra.libres ? otra.evento.plazas_max - otra.libres + ' de ' + otra.evento.plazas_max : 'Completa' }}</small></li>
+            }
+          </ul>
+          <a routerLink="/calendario">Abrir el calendario</a>
         </div>
-      </div>
-      <div class="finca-revenue">€{{ obtenerIngresosFinca(finca.id!) | number: '1.0-0' }}</div>
-    </div>
-    } @empty {
-    <div style="text-align: center; padding: 20px; color: #666;">
-      No hay fincas registradas
-    </div>
-    }
+      } @else if (!loading) {
+        <div class="texto">
+          <h2>No hay jornadas próximas</h2>
+          <p>Crea la siguiente desde el <a routerLink="/calendario">calendario</a>.</p>
+        </div>
+      }
+    </section>
   </div>
-</div>
+
+  @if (!loading) {
+    <div class="pagina abajo">
+      <section>
+        <h2>Ingresos de los últimos seis meses</h2>
+        <p class="suave">
+          @if (cambio === null) {
+            El mes pasado no hubo ingresos con los que comparar.
+          } @else if (cambio === 0) {
+            Este mes va igual que el anterior.
+          } @else {
+            Este mes {{ cambio > 0 ? 'sube' : 'baja' }} un {{ cambio > 0 ? cambio : -cambio }} % respecto al anterior.
+          }
+        </p>
+        <div class="barras">
+          @for (mes of meses; track mes.clave; let ultimo = $last) {
+            <div class="barra" [class.actual]="ultimo">
+              <span>{{ mes.total | number: '1.0-0' }} €</span>
+              <i [style.height.%]="(mes.total / maximo) * 100"></i>
+              <small>{{ mes.clave + '-01' | date: 'LLL' }}</small>
+            </div>
+          }
+        </div>
+      </section>
+
+      <section>
+        <h2>Fincas con más ingresos</h2>
+        <ol class="populares">
+          @for (p of populares; track p.finca.id) {
+            <li>
+              <app-foto [imagenes]="p.finca.imagenes" [breve]="true" />
+              <div>
+                <strong>{{ p.finca.nombre }}</strong>
+                <span class="suave pequeno">{{ p.reservas }} {{ p.reservas === 1 ? 'reserva' : 'reservas' }}@if (p.finca.valoracion_count) {, {{ p.finca.valoracion_avg | number: '1.1-1' }} de 5 en reseñas}</span>
+              </div>
+              <strong class="num">{{ p.ingresos | number: '1.0-0' }} €</strong>
+            </li>
+          } @empty {
+            <li class="suave">Aparecerán aquí cuando haya reservas confirmadas.</li>
+          }
+        </ol>
+      </section>
+    </div>
+  }
 }

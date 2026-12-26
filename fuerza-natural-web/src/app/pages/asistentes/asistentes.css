@@ -1,0 +1,11 @@
+.volver { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; margin-bottom: 8px; color: var(--tinta-2); text-decoration: none; }
+.volver:hover { color: var(--tinta); }
+.hueco { height: 320px; }
+.mandos { display: flex; flex-wrap: wrap; gap: 10px; }
+.dia::first-letter { text-transform: uppercase; }
+.puesto { font-size: 18px; font-weight: 600; white-space: nowrap; }
+.falta { color: var(--naranja-2); font-weight: 500; }
+.pie { margin-top: 18px; }
+.normal { font-weight: 400; }
+table { min-width: 860px; }
+@media print { table { min-width: 0; } .tabla { overflow: visible; } td { padding: 8px 10px 8px 0; } }

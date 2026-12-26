@@ -13,4 +13,6 @@ export interface Usuario {
   estado?: 'activo' | 'suspendido' | 'inactivo';
   fecha_registro?: string;
   numero_reservas?: number;
+  fincas_count?: number;
+  nombre_comercial?: string | null;
 }

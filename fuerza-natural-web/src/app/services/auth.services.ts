@@ -1,69 +1,92 @@
-import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { tap } from 'rxjs/operators';
+import { Injectable, inject } from '@angular/core';
+import { Observable, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
+import { Usuario } from '../models/usuario';
 
-@Injectable({
-  providedIn: 'root'
-})
+export interface Registro {
+  name: string;
+  apellidos: string;
+  telefono: string;
+  email: string;
+  password: string;
+  password_confirmation: string;
+  role: 'cazador' | 'propietario';
+  nombre_comercial: string;
+  acepta_condiciones: boolean;
+}
+
+interface Sesion {
+  token: string;
+  user: Usuario;
+}
+
+@Injectable({ providedIn: 'root' })
 export class AuthService {
+  private http = inject(HttpClient);
   private apiUrl = environment.apiUrl;
 
-  constructor(private http: HttpClient) {}
-
-  login(email: string, password: string): Observable<any> {
-    return this.http.post(`${this.apiUrl}/login`, { email, password })
-      .pipe(tap((response: any) => {
-        if (response.token) {
-          localStorage.setItem('token', response.token);
-        }
-        if (response.user) {
-          localStorage.setItem('user', JSON.stringify(response.user));
-        }
-      }));
+  login(email: string, password: string): Observable<Sesion> {
+    return this.http.post<Sesion>(`${this.apiUrl}/login`, { email, password }).pipe(tap((s) => this.abrir(s)));
   }
 
-  register(data: any): Observable<any> {
-    return this.http.post(`${this.apiUrl}/register`, data);
+  registrar(datos: Registro): Observable<Sesion> {
+    return this.http.post<Sesion>(`${this.apiUrl}/register`, datos).pipe(tap((s) => this.abrir(s)));
   }
 
-  logout(): Observable<any> {
-    return this.http.post(`${this.apiUrl}/logout`, {})
-      .pipe(tap(() => {
-        this.clearLocalSession();
-      }));
+  pedirEnlace(email: string): Observable<{ status: string }> {
+    return this.http.post<{ status: string }>(`${this.apiUrl}/forgot-password`, { email });
   }
 
-  getToken(): string | null {
-    return localStorage.getItem('token');
+  cambiarClave(datos: { token: string; email: string; password: string; password_confirmation: string }): Observable<{ status: string }> {
+    return this.http.post<{ status: string }>(`${this.apiUrl}/reset-password`, datos);
   }
 
-  getUser(): any {
+  guardarPerfil(datos: { nombre: string; apellidos: string; telefono: string; nombre_comercial?: string }): Observable<Usuario> {
+    return this.http.patch<Usuario>(`${this.apiUrl}/mi-perfil`, datos)
+      .pipe(tap((user) => localStorage.setItem('user', JSON.stringify(user))));
+  }
+
+  borrarCuenta(password: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/mi-perfil`, { body: { password } }).pipe(tap(() => this.clearLocalSession()));
+  }
+
+  logout(): Observable<unknown> {
+    return this.http.post(`${this.apiUrl}/logout`, {}).pipe(tap(() => this.clearLocalSession()));
+  }
+
+  getUser(): Usuario | null {
     const user = localStorage.getItem('user');
     return user ? JSON.parse(user) : null;
   }
 
   isAuthenticated(): boolean {
-    return !!this.getToken();
+    return !!localStorage.getItem('token') && !!this.getUser();
   }
 
   isAdmin(): boolean {
-    const user = this.getUser();
-    if (!user) return false;
-    const role = user.tipo_usuario ?? user.role ?? user.tipo ?? '';
-    return role.toLowerCase() === 'admin';
+    return this.getUser()?.role === 'admin';
   }
 
-  isSuspended(): boolean {
+  /** Tiene panel: administra la plataforma o gestiona fincas. La API lo vuelve a comprobar en cada petición. */
+  esOrganizador(): boolean {
     const user = this.getUser();
-    if (!user) return false;
-    const estado = user.estado ?? user.status ?? '';
-    return estado.toLowerCase() === 'suspendido' || estado.toLowerCase() === 'suspended';
+    return user?.role === 'admin' || user?.role === 'propietario' || (user?.fincas_count ?? 0) > 0;
+  }
+
+  /** Adónde ir después de entrar. Solo rutas de esta web: "volver" llega en la dirección y podría venir manipulado. */
+  destino(volver?: string | null): string {
+    if (volver && /^\/(?![/\\])/.test(volver)) return volver;
+    return this.esOrganizador() ? '/dashboard' : '/mis-reservas';
   }
 
   clearLocalSession(): void {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
+  }
+
+  private abrir(sesion: Sesion): void {
+    localStorage.setItem('token', sesion.token);
+    localStorage.setItem('user', JSON.stringify(sesion.user));
   }
 }

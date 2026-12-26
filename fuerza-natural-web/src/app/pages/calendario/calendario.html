@@ -1,0 +1,128 @@
+<div class="pagina">
+  <header class="cabecera">
+    <div class="periodo">
+      <h1>{{ inicio | date: 'd MMM' }} al {{ fin | date: 'd MMM y' }}</h1>
+      <button class="icono" type="button" aria-label="Cuatro semanas antes" (click)="mover(-4)"><i class="ph ph-caret-left" aria-hidden="true"></i></button>
+      <button class="boton claro mini" type="button" (click)="mover(0)">Hoy</button>
+      <button class="icono" type="button" aria-label="Cuatro semanas después" (click)="mover(4)"><i class="ph ph-caret-right" aria-hidden="true"></i></button>
+    </div>
+    <div class="leyenda">
+      @for (t of tipos; track t) { <span [class]="t"><i></i>{{ t | tipoJornada }}</span> }
+      <button class="boton" type="button" (click)="abrirNueva()"><i class="ph ph-plus" aria-hidden="true"></i>Añadir jornada</button>
+    </div>
+  </header>
+
+  @if (error) {
+    <div class="aviso" role="alert">
+      No se ha podido cargar el calendario.
+      <button class="boton claro mini" type="button" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (loading) {
+    <div class="hueco cargando"></div>
+  } @else {
+    <div #plan class="plan" tabindex="0" role="region" aria-label="Jornadas por finca y día">
+      <div class="fila dias-arriba">
+        <div class="finca"></div>
+        <div class="semanas">
+          @for (s of semanas; track s.getTime()) { <span>{{ s | date: 'd MMM' }}</span> }
+        </div>
+      </div>
+      @for (fila of filas; track fila.finca.id) {
+        <div class="fila">
+          <div class="finca"><strong>{{ fila.finca.nombre }}</strong><small>{{ fila.finca.ubicacion }}</small></div>
+          <div class="dias" [style.grid-template-rows]="'repeat(' + fila.carriles + ', 46px)'" (click)="pulsarDia($event, fila.finca)">
+            @if (columnaHoy >= 0 && columnaHoy < dias) { <i class="hoy" [style.left.%]="((columnaHoy + 0.5) / dias) * 100"></i> }
+            @for (b of fila.bloques; track b.evento.id) {
+              <button type="button" class="jornada" [class]="b.evento.tipo" [class.llena]="b.lleno === 100" [class.elegida]="b.evento.id === elegida?.id"
+                [style.grid-column]="b.columna + ' / span ' + b.ancho" [style.grid-row]="b.carril" [style.--lleno.%]="b.lleno"
+                [attr.aria-pressed]="b.evento.id === elegida?.id"
+                [attr.aria-label]="(b.evento.tipo | tipoJornada) + ' en ' + fila.finca.nombre + ', ' + (b.evento.fecha_inicio | date: 'd MMMM') + ', ' + b.ocupadas + ' de ' + b.evento.plazas_max + ' plazas'"
+                [title]="b.ancho > 2 ? '' : (b.evento.tipo | tipoJornada)"
+                (click)="elegida = b.evento">
+                @if (b.ancho > 2) {
+                <b>{{ b.evento.tipo | tipoJornada }}</b>
+                <span>{{ b.lleno === 100 ? 'Completa' : b.ocupadas + ' de ' + b.evento.plazas_max }}</span>
+                }
+                @if (sinResponder(b.evento)) { <em title="Tiene reservas por responder"></em> }
+              </button>
+            }
+          </div>
+        </div>
+      } @empty {
+        <p class="vacio">No hay fincas activas. Activa alguna para programar jornadas.</p>
+      }
+    </div>
+
+    @if (elegida; as e) {
+      <section class="detalle" aria-live="polite">
+        <app-foto [imagenes]="e.finca?.imagenes" />
+        <div>
+          <h2>{{ e.tipo | tipoJornada }} en {{ e.finca?.nombre }}</h2>
+          <p class="suave cuando">{{ e.fecha_inicio | date: "EEEE d 'de' MMMM" }}. {{ e.precio | number: '1.0-2' }} € por persona</p>
+          <p class="libres">{{ libres(e) }}</p>
+          <div class="botones">
+            <a class="boton mini" [routerLink]="['/jornadas', e.id, 'asistentes']">Asistentes y puestos</a>
+            @if (e.fecha_inicio.slice(0, 10) >= claveHoy) {
+              <button class="boton claro mini" type="button" (click)="abrirCambio(e)">Editar</button>
+              <button class="boton peligro mini" type="button" (click)="cancelar(e)">Cancelar jornada</button>
+            }
+          </div>
+        </div>
+        <ul>
+          @for (r of reservasDe(e); track r.id) {
+            <li>
+              <div>
+                <strong>{{ r | cliente }}</strong>
+                <small class="suave">{{ r.numero_personas }} {{ r.numero_personas === 1 ? 'persona' : 'personas' }}, {{ r.precio_total | number: '1.0-2' }} €</small>
+                @if (r.notas) { <p>“{{ r.notas }}”</p> }
+              </div>
+              @if (r.estado === 'pendiente') {
+                <button class="boton claro mini" type="button" [disabled]="respuesta.guardando()" (click)="responder(r, 'cancelada')">Rechazar</button>
+                <button class="boton mini" type="button" [disabled]="respuesta.guardando()" (click)="responder(r, 'confirmada')">Aceptar</button>
+              } @else {
+                <span class="estado" [class]="r.estado">{{ r.estado | titlecase }}</span>
+              }
+            </li>
+          } @empty {
+            <li><div>Nadie ha reservado todavía.</div></li>
+          }
+        </ul>
+      </section>
+    }
+  }
+</div>
+
+@if (nueva; as n) {
+  <dialog appVentana aria-labelledby="titulo-jornada" (close)="nueva = null">
+    <form (ngSubmit)="guardarNueva()">
+      <header>
+        <h2 id="titulo-jornada">{{ n.id ? 'Editar jornada' : 'Añadir jornada' }}</h2>
+        <button class="icono" type="button" aria-label="Cerrar" (click)="nueva = null"><i class="ph ph-x" aria-hidden="true"></i></button>
+      </header>
+      <div class="cuerpo formulario">
+        @if (errorNueva) { <div class="aviso" role="alert">{{ errorNueva }}</div> }
+        <label class="campo">Finca
+          <select name="finca" required [disabled]="!!n.conReservas" [(ngModel)]="n.id_finca" (ngModelChange)="usarDatosDeFinca()">
+            <option [ngValue]="null" disabled>Elige una finca</option>
+            @for (f of fincas; track f.id) { <option [ngValue]="f.id" [disabled]="f.estado !== 'activa'">{{ f.nombre }}</option> }
+          </select>
+        </label>
+        <div class="dos">
+          <label class="campo">Tipo
+            <select name="tipo" [disabled]="!!n.conReservas" [(ngModel)]="n.tipo">
+              @for (t of tipos; track t) { <option [value]="t">{{ t | tipoJornada }}</option> }
+            </select>
+          </label>
+          <label class="campo">Fecha<input name="fecha" type="date" required [disabled]="!!n.conReservas" [min]="claveHoy" [(ngModel)]="n.fecha"></label>
+          <label class="campo">Precio por persona (€)<input name="precio" type="number" min="0" step="0.01" required [(ngModel)]="n.precio"></label>
+          <label class="campo">Plazas<input name="plazas" type="number" min="1" max="500" required [(ngModel)]="n.plazas_max"></label>
+        </div>
+        @if (n.conReservas) { <p class="suave pequeno">Ya hay reservas: solo puedes cambiar el precio de las siguientes y las plazas. Para moverla de día, cancélala y crea otra.</p> }
+      </div>
+      <footer>
+        <button class="boton claro" type="button" (click)="nueva = null">Cancelar</button>
+        <button class="boton" type="submit" [disabled]="guardando">{{ guardando ? 'Guardando...' : n.id ? 'Guardar cambios' : 'Añadir jornada' }}</button>
+      </footer>
+    </form>
+  </dialog>
+}

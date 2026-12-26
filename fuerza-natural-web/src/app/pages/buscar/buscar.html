@@ -1,0 +1,57 @@
+<div class="portada">
+  <div class="dentro">
+    <h1>Monterías, recechos y visitas con plaza libre</h1>
+    <form class="buscar" role="search" (submit)="$event.preventDefault()">
+      <label><span>Dónde</span><input name="texto" type="search" placeholder="Provincia o finca" [(ngModel)]="texto" (ngModelChange)="filtrar()"></label>
+      <label><span>Qué</span>
+        <select name="tipo" [(ngModel)]="tipo" (ngModelChange)="filtrar()">
+          <option value="">Cualquier jornada</option>
+          <option value="monteria">Montería</option>
+          <option value="rececho">Rececho</option>
+          <option value="visita">Visita</option>
+        </select>
+      </label>
+      <label><span>Desde</span><input name="desde" type="date" [min]="hoy" [(ngModel)]="desde" (ngModelChange)="filtrar()"></label>
+      <label><span>Personas</span><input name="personas" type="number" min="1" max="500" [(ngModel)]="personas" (ngModelChange)="filtrar()"></label>
+    </form>
+  </div>
+</div>
+
+<div class="pagina">
+  @if (error) {
+    <div class="aviso" role="alert">No se han podido cargar las jornadas.<button class="boton claro mini" type="button" (click)="cargar()">Reintentar</button></div>
+  } @else {
+    <div class="dos-columnas">
+      <section aria-live="polite">
+        <header>
+          <h2>{{ loading ? 'Buscando jornadas' : titulo }}</h2>
+          @if (filtrando) { <button class="enlace" type="button" (click)="limpiar()">Quitar filtros</button> }
+        </header>
+        @if (loading) {
+          @for (n of [1, 2, 3]; track n) { <div class="hueco"></div> }
+        } @else if (visibles.length) {
+          <app-lista-jornadas [jornadas]="visibles" />
+        } @else {
+          <p class="nada suave">Prueba con otra provincia o una fecha anterior. También puedes elegir una finca y proponerle un día.</p>
+        }
+      </section>
+
+      <aside aria-label="Fincas en el mapa">
+        @defer {
+          <app-mapa-fincas [fincas]="fincasVisibles" [elegida]="elegida?.id" (elegir)="elegir($event)" />
+        } @placeholder { <div class="hueco"></div> }
+        @if (elegida; as f) {
+          <div class="elegida">
+            <button class="icono" type="button" aria-label="Cerrar" (click)="elegida = null"><i class="ph ph-x" aria-hidden="true"></i></button>
+            <app-foto [imagenes]="f.imagenes" [breve]="true" />
+            <div>
+              <h3>{{ f.nombre }}</h3>
+              <p class="suave">{{ f.ubicacion }}</p>
+              <a class="boton mini" [routerLink]="['/finca', f.id]">Ver finca</a>
+            </div>
+          </div>
+        }
+      </aside>
+    </div>
+  }
+</div>

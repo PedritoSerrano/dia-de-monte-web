@@ -1,144 +1,144 @@
-<header class="page-header">
+<div class="pagina">
+<header class="cabecera">
   <div>
-    <h1>Gestión de Reservas</h1>
-    <p class="subtitle">Administra todas las reservas de la plataforma</p>
+    <h1>Reservas</h1>
+    <p><strong>{{ totalIngresos | number: '1.0-0' }} €</strong> entre confirmadas y completadas, <strong>{{ totalCobrado | number: '1.0-0' }} €</strong> ya cobrados</p>
   </div>
+  <button class="boton" type="button" (click)="abrirNueva()"><i class="ph ph-plus" aria-hidden="true"></i>Apuntar reserva</button>
 </header>
 
-<!-- Stats Cards -->
-<div class="stats-grid">
-  <div class="stat-card">
-    <div class="stat-header">
-      <span class="stat-label">Total Reservas</span>
-      <span class="stat-icon blue">📅</span>
-    </div>
-    <div class="stat-value">{{ totalReservas }}</div>
+@if (error) {
+  <div class="aviso" role="alert">
+    {{ error }}
+    <button class="boton claro mini" type="button" (click)="cargarReservas()">Reintentar</button>
   </div>
+}
 
-  <div class="stat-card">
-    <div class="stat-header">
-      <span class="stat-label">Confirmadas</span>
-      <span class="stat-icon green">✓</span>
-    </div>
-    <div class="stat-value green-text">{{ reservasConfirmadas }}</div>
-  </div>
-
-  <div class="stat-card">
-    <div class="stat-header">
-      <span class="stat-label">Pendientes</span>
-      <span class="stat-icon yellow">⏱</span>
-    </div>
-    <div class="stat-value yellow-text">{{ reservasPendientes }}</div>
-  </div>
-
-  <div class="stat-card">
-    <div class="stat-header">
-      <span class="stat-label">Ingresos</span>
-      <span class="stat-icon green-money">💰</span>
-    </div>
-    <div class="stat-value green-text">€{{ totalIngresos }}</div>
+<div class="filtros">
+  <label class="buscador">
+    <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+    <input id="buscar" type="search" placeholder="Buscar por persona o finca" aria-label="Buscar reservas" [(ngModel)]="filtroTexto">
+  </label>
+  <div class="pestanas" role="group" aria-label="Filtrar por estado">
+    @for (f of filtros; track f.valor) {
+      <button type="button" [attr.aria-pressed]="filtroEstado === f.valor" (click)="filtroEstado = f.valor">{{ f.texto }}<span>{{ contar(f.valor) }}</span></button>
+    }
   </div>
 </div>
 
-<!-- Search and Filter -->
-<div class="search-filter-bar">
-  <div class="search-box">
-    <i class="bi bi-search"></i>
-    <input type="text" placeholder="Buscar por ID, finca o usuario..." [(ngModel)]="filtroTexto">
-  </div>
-  <select class="filter-select" [(ngModel)]="filtroEstado">
-    <option value="">Todos los estados</option>
-    <option value="confirmada">Confirmada</option>
-    <option value="pendiente">Pendiente</option>
-    <option value="cancelada">Cancelada</option>
-  </select>
+<div class="tabla apilada">
+  <table>
+    <thead>
+      <tr>
+        <th>Reservado por</th>
+        <th>Jornada</th>
+        <th>Fecha</th>
+        <th class="num">Personas</th>
+        <th class="num">Total</th>
+        <th>Estado</th>
+        <th><span class="solo-lector">Acciones</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (r of reservasFiltradas; track r.id) {
+        <tr>
+          <td><strong>{{ r | cliente }}</strong><small>{{ r.usuario?.email ?? r.telefono_cliente ?? r.email_cliente }}</small></td>
+          <td><div class="persona"><app-foto [imagenes]="r.evento?.finca?.imagenes" [breve]="true" /><div>{{ r.evento?.finca?.nombre ?? r.evento?.titulo }}<small>{{ r.evento?.tipo | tipoJornada }}</small></div></div></td>
+          <td class="fecha">{{ r.evento?.fecha_inicio | date: 'd MMM y' }}</td>
+          <td class="num">{{ r.numero_personas }}</td>
+          <td class="num"><strong>{{ r.precio_total | number: '1.0-2' }} €</strong><small>{{ textoPago(r) }}</small></td>
+          <td><span class="estado" [class]="r.estado">{{ r.estado | titlecase }}</span></td>
+          <td>
+            <div class="acciones">
+              @if (r.estado === 'pendiente') {
+                <button class="boton mini" type="button" [disabled]="respuesta.guardando()" (click)="cambiarEstado(r, 'confirmada')">Aceptar</button>
+              }
+              <button class="boton claro mini" type="button" (click)="abrir(r)">Ver</button>
+            </div>
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="7" class="vacio">{{ loading ? 'Cargando reservas...' : 'Ninguna reserva coincide con la búsqueda.' }}</td></tr>
+      }
+    </tbody>
+  </table>
 </div>
 
-<!-- Reservas Table -->
-<div class="card">
-  <h2 class="card-title">Lista de Reservas</h2>
-  
-  @if (loading) {
-    <div class="loading-message">Cargando reservas...</div>
-  }
-  @if (error) {
-    <div class="error-message">{{ error }}</div>
-  }
-  
-  @if (!loading && !error) {
-    <div class="table-container">
-      <table class="reservas-table">
-        <thead>
-          <tr>
-            <th>ID Reserva</th>
-            <th>Finca</th>
-            <th>Usuario</th>
-            <th>Tipo</th>
-            <th>Fecha Actividad</th>
-            <th>Participantes</th>
-            <th>Total</th>
-            <th>Estado</th>
-            <th>Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (reserva of reservasFiltradas; track reserva.id) {
-            <tr>
-              <td><strong>R{{ reserva.id || '000' | number: '3.0-0' }}</strong></td>
-              <td>
-                <div class="finca-cell">
-                  <span class="finca-icon">🏔️</span>
-                  <span>{{ obtenerNombreEvento(reserva.id_evento) }}</span>
-                </div>
-              </td>
-              <td>
-                <div class="user-cell">
-                  <span class="user-icon">👤</span>
-                  <div>
-                    <div class="user-name">{{ reserva.usuario?.name || ('Usuario #' + reserva.id_usuario) }}</div>
-                    <div class="user-email">{{ reserva.usuario?.email || '' }}</div>
-                  </div>
-                </div>
-              </td>
-              <td>{{ obtenerTipoEvento(reserva.id_evento) | titlecase }}</td>
-              <td>{{ obtenerFechaEvento(reserva.id_evento) | date: 'yyyy-MM-dd' }}</td>
-              <td class="text-center">{{ obtenerPlazasEvento(reserva.id_evento) }}</td>
-              <td><strong>€{{ obtenerPrecioEvento(reserva.id_evento) }}</strong></td>
-              <td>
-                <span class="badge" [ngClass]="{
-                  'badge-confirmed': reserva.estado === 'confirmada',
-                  'badge-pending': reserva.estado === 'pendiente',
-                  'badge-cancelled': reserva.estado === 'cancelada'
-                }">
-                  @if (reserva.estado === 'confirmada') {
-                    <span>✓</span>
-                  }
-                  @if (reserva.estado === 'pendiente') {
-                    <span>⏱</span>
-                  }
-                  @if (reserva.estado === 'cancelada') {
-                    <span>✗</span>
-                  }
-                  {{ reserva.estado | titlecase }}
-                </span>
-              </td>
-              <td>
-                <div class="action-buttons">
-                  <button class="btn-action-small btn-view" (click)="verDetalle(reserva.id!)">Ver</button>
-                  @if (reserva.estado === 'pendiente') {
-                    <button class="btn-action-small btn-approve" (click)="cambiarEstado(reserva.id!, 'confirmada')">Aprobar</button>
-                    <button class="btn-action-small btn-reject" (click)="cambiarEstado(reserva.id!, 'cancelada')">Rechazar</button>
-                  }
-                </div>
-              </td>
-            </tr>
-          } @empty {
-            <tr>
-              <td colspan="9" style="text-align: center; padding: 20px;">No se encontraron reservas</td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-  }
 </div>
+
+@if (seleccionada; as r) {
+  <dialog appVentana aria-labelledby="titulo-reserva" (close)="seleccionada = null">
+    <header>
+      <h2 id="titulo-reserva">{{ r.evento?.finca?.nombre ?? r.evento?.titulo }}</h2>
+      <button class="icono" type="button" aria-label="Cerrar" (click)="seleccionada = null"><i class="ph ph-x" aria-hidden="true"></i></button>
+    </header>
+    <dl class="cuerpo ficha">
+      <div><dt>Reservado por</dt><dd>{{ r | cliente }}</dd></div>
+      <div><dt>Teléfono</dt><dd>@if (r.usuario?.telefono || r.telefono_cliente; as t) { <a [href]="'tel:' + t">{{ t }}</a> } @else { Sin teléfono }</dd></div>
+      <div><dt>Jornada</dt><dd>{{ r.evento?.tipo | tipoJornada }}, {{ r.evento?.fecha_inicio | date: 'd MMMM y' }}</dd></div>
+      <div><dt>Reservado el</dt><dd>{{ r.fecha_reserva | date: 'd MMMM y' }}</dd></div>
+      <div><dt>Personas</dt><dd>{{ r.numero_personas }}</dd></div>
+      <div><dt>Total</dt><dd>{{ r.precio_total | number: '1.0-2' }} €</dd></div>
+      <div><dt>Señal pedida</dt><dd>{{ +r.senal! ? (r.senal | number: '1.0-2') + ' €' : 'Sin señal' }}</dd></div>
+      <div><dt>Cobrado</dt><dd>{{ r.pagado | number: '1.0-2' }} €</dd></div>
+      @if (r.estado === 'cancelada') {
+        <div class="ancha"><dt>Cancelada por</dt><dd>{{ r.cancelada_por === 'cliente' ? 'El cliente' : 'La finca' }}@if (r.cancelada_en) {, el {{ r.cancelada_en | date: 'd MMMM y' }}}@if (r.cancelable_hasta) {. Podía cancelar sin perder la señal hasta el {{ r.cancelable_hasta | date: 'd MMMM' }}}</dd></div>
+      }
+      <div class="ancha"><dt>Notas</dt><dd>{{ r.notas || 'Sin notas' }}</dd></div>
+    </dl>
+    @if (r.estado === 'confirmada' || r.estado === 'completada' || +r.pagado!) {
+      <form class="cobro" (ngSubmit)="guardarPago(r)">
+        <label class="campo">{{ r.estado === 'cancelada' ? 'Cobrado y sin devolver (€)' : 'Cobrado hasta ahora (€)' }}
+          <input name="pagado" type="number" min="0" [max]="r.precio_total!" step="0.01" required [(ngModel)]="pagado">
+        </label>
+        @if (r.estado !== 'cancelada' && +r.senal! > +r.pagado!) {
+          <button class="boton claro" type="button" (click)="pagado = +r.senal!; guardarPago(r)">Señal recibida</button>
+        }
+        <button class="boton claro" type="submit" [disabled]="respuesta.guardando()">Guardar</button>
+      </form>
+    }
+    <footer>
+      @if (r.estado === 'pendiente' || r.estado === 'confirmada') {
+        <button class="boton peligro" type="button" [disabled]="respuesta.guardando()" (click)="cambiarEstado(r, 'cancelada')">{{ r.estado === 'pendiente' ? 'Rechazar' : 'Cancelar reserva' }}</button>
+      }
+      @if (r.estado === 'pendiente') {
+        <button class="boton" type="button" [disabled]="respuesta.guardando()" (click)="cambiarEstado(r, 'confirmada')">Aceptar</button>
+      } @else if (r.estado === 'confirmada' && celebrada(r)) {
+        <button class="boton" type="button" [disabled]="respuesta.guardando()" (click)="cambiarEstado(r, 'completada')">Marcar como completada</button>
+      }
+    </footer>
+  </dialog>
+}
+
+@if (nueva; as n) {
+  <dialog appVentana aria-labelledby="titulo-nueva" (close)="nueva = null">
+    <form (ngSubmit)="guardarNueva()">
+      <header>
+        <h2 id="titulo-nueva">Apuntar reserva</h2>
+        <button class="icono" type="button" aria-label="Cerrar" (click)="nueva = null"><i class="ph ph-x" aria-hidden="true"></i></button>
+      </header>
+      <div class="cuerpo formulario">
+        <p class="suave">Para quien reserva por teléfono o en persona. Queda confirmada y ocupa sus plazas.</p>
+        @if (errorNueva) { <div class="aviso" role="alert">{{ errorNueva }}</div> }
+        <label class="campo">Jornada
+          <select name="jornada" required [(ngModel)]="n.id_evento">
+            <option [ngValue]="0" disabled>{{ jornadas ? (jornadas.length ? 'Elige una jornada' : 'No hay jornadas con plazas') : 'Cargando jornadas...' }}</option>
+            @for (j of jornadas; track j.evento.id) {
+              <option [ngValue]="j.evento.id">{{ j.evento.fecha_inicio | date: 'd MMM' }}, {{ j.evento.finca?.nombre }} ({{ j.libres }} {{ j.libres === 1 ? 'plaza' : 'plazas' }})</option>
+            }
+          </select>
+        </label>
+        <div class="dos">
+          <label class="campo">Nombre<input name="nombre" required maxlength="255" [(ngModel)]="n.nombre_cliente"></label>
+          <label class="campo">Personas<input name="personas" type="number" min="1" max="500" required [(ngModel)]="n.numero_personas"></label>
+          <label class="campo">Teléfono (opcional)<input name="telefono" type="tel" maxlength="30" [(ngModel)]="n.telefono_cliente"></label>
+          <label class="campo">Email para avisarle (opcional)<input name="email" type="email" [(ngModel)]="n.email_cliente"></label>
+        </div>
+      </div>
+      <footer>
+        <button class="boton claro" type="button" (click)="nueva = null">Cancelar</button>
+        <button class="boton" type="submit" [disabled]="guardando">{{ guardando ? 'Guardando...' : 'Apuntar reserva' }}</button>
+      </footer>
+    </form>
+  </dialog>
+}

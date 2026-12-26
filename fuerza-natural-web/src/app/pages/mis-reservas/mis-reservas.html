@@ -1,0 +1,102 @@
+<div class="pagina">
+  <h1>Mis reservas</h1>
+
+  @if (error) {
+    <div class="aviso" role="alert">No se han podido cargar tus reservas.<button class="boton claro mini" type="button" (click)="cargar()">Reintentar</button></div>
+  } @else if (loading) {
+    @for (n of [1, 2]; track n) { <div class="hueco"></div> }
+  } @else {
+    @for (grupo of grupos; track grupo.titulo) {
+      @if (grupo.reservas.length) {
+        <h2>{{ grupo.titulo }}</h2>
+        @for (r of grupo.reservas; track r.id) {
+          <article>
+            <app-foto [imagenes]="r.evento?.finca?.imagenes" [breve]="true" />
+            <div class="que">
+              <span class="estado" [class]="r.estado">{{ estados[r.estado] }}</span>
+              <h3><a [routerLink]="['/finca', r.evento?.id_finca]">{{ r.evento?.tipo | tipoJornada }} en {{ r.evento?.finca?.nombre }}</a></h3>
+              <p class="dia">{{ r.evento?.fecha_inicio | date: "EEEE d 'de' MMMM" }}, {{ r.numero_personas }} {{ r.numero_personas === 1 ? 'persona' : 'personas' }}, <strong>{{ r.precio_total | number: '1.0-2' }} €</strong></p>
+              <p class="suave">{{ explicacion(r) }}</p>
+
+              @if (r.estado === 'confirmada' && debeSenal(r)) {
+                <p class="pagar"><strong>Señal pendiente: {{ +r.senal! - +r.pagado! | number: '1.0-2' }} €.</strong> {{ r.instrucciones_pago || 'La finca te dirá cómo pagarla.' }}</p>
+              }
+              @if (r.contacto) {
+                <p>{{ r.contacto.nombre }}@if (r.contacto.telefono) {, <a [href]="'tel:' + r.contacto.telefono">{{ r.contacto.telefono }}</a>}</p>
+              }
+              @if (r.puestos?.length) { <p><strong>{{ r.puestos!.length === 1 ? 'Tu puesto' : 'Vuestros puestos' }}:</strong> {{ r.puestos!.join(', ') }}</p> }
+            </div>
+            <div class="acciones">
+              @if (viva(r)) {
+                <button class="boton mini" [class.claro]="completos(r) === r.numero_personas" type="button" (click)="abrirAsistentes(r)">Quién viene ({{ completos(r) }} de {{ r.numero_personas }})</button>
+                <button class="boton claro mini" type="button" (click)="cancelar(r)">Cancelar</button>
+              } @else if (r.estado === 'completada' && !r.valoraciones_count) {
+                <button class="boton claro mini" type="button" (click)="valorar(r)">Dejar reseña</button>
+              }
+            </div>
+          </article>
+        }
+      }
+    }
+    @if (!total) {
+      <div class="vacio"><p>Todavía no has reservado nada.</p><br><a class="boton" routerLink="/">Ver jornadas</a></div>
+    }
+  }
+</div>
+
+@if (enAsistentes; as r) {
+  <dialog appVentana aria-labelledby="titulo-asistentes" (close)="enAsistentes = null">
+    <form (ngSubmit)="guardarAsistentes()">
+      <header>
+        <h2 id="titulo-asistentes">Quién viene</h2>
+        <button class="icono" type="button" aria-label="Cerrar" (click)="enAsistentes = null"><i class="ph ph-x" aria-hidden="true"></i></button>
+      </header>
+      <div class="cuerpo formulario">
+        <p class="suave">La finca los necesita para preparar la jornada. Se guardan cifrados, solo los ve quien la organiza y se borran al cabo de un año. Puedes dejar algo en blanco y volver más tarde.</p>
+        @if (errorVentana) { <div class="aviso" role="alert">{{ errorVentana }}</div> }
+        @for (a of personas; track $index) {
+          <fieldset>
+            <legend>Persona {{ $index + 1 }}</legend>
+            <div class="dos">
+              <label class="campo">Nombre y apellidos<input [name]="'nombre' + $index" maxlength="120" [(ngModel)]="a.nombre"></label>
+              <label class="campo">DNI o pasaporte<input [name]="'documento' + $index" maxlength="30" [(ngModel)]="a.documento"></label>
+              @if (caza(r)) {
+              <label class="campo">Licencia de caza<input [name]="'licencia' + $index" maxlength="40" [(ngModel)]="a.licencia"></label>
+              <label class="campo">Seguro (compañía y póliza)<input [name]="'seguro' + $index" maxlength="80" [(ngModel)]="a.seguro"></label>
+              }
+            </div>
+          </fieldset>
+        }
+      </div>
+      <footer>
+        <button class="boton claro" type="button" (click)="enAsistentes = null">Cancelar</button>
+        <button class="boton" type="submit" [disabled]="guardando">{{ guardando ? 'Guardando...' : 'Guardar' }}</button>
+      </footer>
+    </form>
+  </dialog>
+}
+
+@if (enResena; as r) {
+  <dialog appVentana aria-labelledby="titulo-resena" (close)="enResena = null">
+    <form (ngSubmit)="guardarResena()">
+      <header>
+        <h2 id="titulo-resena">¿Qué tal en {{ r.evento?.finca?.nombre }}?</h2>
+        <button class="icono" type="button" aria-label="Cerrar" (click)="enResena = null"><i class="ph ph-x" aria-hidden="true"></i></button>
+      </header>
+      <div class="cuerpo formulario">
+        @if (errorVentana) { <div class="aviso" role="alert">{{ errorVentana }}</div> }
+        <label class="campo">Nota
+          <select name="nota" [(ngModel)]="nota">
+            <option [ngValue]="5">5, para repetir</option><option [ngValue]="4">4, bien</option><option [ngValue]="3">3, correcta</option><option [ngValue]="2">2, floja</option><option [ngValue]="1">1, mal</option>
+          </select>
+        </label>
+        <label class="campo">Comentario (opcional)<textarea name="comentario" maxlength="1000" [(ngModel)]="comentario"></textarea></label>
+        <p class="suave pequeno">Se publicará en la ficha de la finca con tu nombre, sin apellidos.</p>
+      </div>
+      <footer>
+        <button class="boton claro" type="button" (click)="enResena = null">Cancelar</button>
+        <button class="boton" type="submit" [disabled]="guardando">Publicar reseña</button>
+      </footer>
+    </form>
+  </dialog>
+}

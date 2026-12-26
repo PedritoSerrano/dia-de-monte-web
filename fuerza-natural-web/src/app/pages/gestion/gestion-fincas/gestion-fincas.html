@@ -1,140 +1,172 @@
-<header class="page-header">
-  <div>
-    <h1>Gestión de Fincas</h1>
-    <p class="subtitle">Administra todas las fincas registradas en el sistema</p>
+<div class="pagina">
+  <header class="cabecera">
+    <div>
+      <h1>Fincas</h1>
+      <p>Las pausadas e inactivas no se ven en la web ni en la app, y no admiten reservas.</p>
+    </div>
+    <div class="mandos">
+      @if (paginaPublica) {
+        <button class="boton claro" type="button" (click)="copiarEnlace()"><i class="ph ph-link" aria-hidden="true"></i>Copiar mi página</button>
+        <button class="boton" type="button" (click)="abrirNueva()"><i class="ph ph-plus" aria-hidden="true"></i>Añadir finca</button>
+      }
+    <div class="vistas" role="group" aria-label="Cómo ver las fincas">
+      <button type="button" [attr.aria-pressed]="vista === 'lista'" (click)="vista = 'lista'"><i class="ph ph-squares-four" aria-hidden="true"></i>Lista</button>
+      <button type="button" [attr.aria-pressed]="vista === 'mapa'" (click)="vista = 'mapa'"><i class="ph ph-map-trifold" aria-hidden="true"></i>Mapa</button>
+    </div>
+    </div>
+  </header>
+
+  @if (error) {
+    <div class="aviso" role="alert">
+      {{ error }}
+      <button class="boton claro mini" type="button" (click)="cargarFincas()">Reintentar</button>
+    </div>
+  }
+
+  <div class="filtros">
+    <label class="buscador">
+      <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+      <input id="buscar" type="search" placeholder="Buscar por nombre o ubicación" aria-label="Buscar fincas" [(ngModel)]="filtroTexto" (ngModelChange)="filtrar()">
+    </label>
+    <div class="pestanas" role="group" aria-label="Filtrar por estado">
+      @for (f of filtros; track f.valor) {
+        <button type="button" [attr.aria-pressed]="filtroEstado === f.valor" (click)="filtroEstado = f.valor; filtrar()">{{ f.texto }}<span>{{ contar(f.valor) }}</span></button>
+      }
+    </div>
   </div>
-</header>
 
-<div class="search-filter-bar">
-  <div class="search-box">
-    <i class="bi bi-search"></i>
-    <input type="text" placeholder="Buscar fincas por nombre o ubicación..." [(ngModel)]="filtroTexto">
-  </div>
-  <select class="filter-select" [(ngModel)]="filtroEstado">
-    <option value="">Todos los estados</option>
-    <option value="activo">Activo</option>
-    <option value="pendiente">Pendiente</option>
-    <option value="inactivo">Inactivo</option>
-  </select>
-</div>
-
-@if (loading) {
-  <div class="loading-message">Cargando fincas...</div>
-}
-@if (error) {
-  <div class="error-message">{{ error }}</div>
-}
-
-@if (!loading && !error) {
-  <div class="fincas-grid">
-    @for (finca of fincasFiltradas; track finca.id) {
-      <div class="finca-card">
-        
-        <div class="finca-image-container">
-          <img 
-            [src]="finca.imagen || 'assets/no-image.jpg'" 
-            [alt]="finca.nombre" 
-            class="finca-img"
-            (error)="$any($event.target).src='https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=800&q=80'">
-          <span class="badge-estado" [ngClass]="finca.estado">{{ finca.estado | titlecase }}</span>
-        </div>
-
-        <div class="finca-content">
-          <h3 class="finca-title">{{ finca.nombre }}</h3>
-          <p class="finca-location"><i class="bi bi-geo-alt"></i> {{ finca.ubicacion }}</p>
-          
-          <div class="finca-details">
-            <div class="detail-row">
-              <span class="detail-label">Hectáreas:</span>
-              <span class="detail-value">{{ finca.extension }} ha</span>
-            </div>
-            <div class="detail-row">
-              <span class="detail-label">Calificación:</span>
-              <span class="detail-value">⭐ {{ obtenerValoracionPromedio(finca) | number: '1.1-1' }} ({{ obtenerCantidadValoraciones(finca) }})</span>
-            </div>
-            <div class="detail-row">
-              <span class="detail-label">Precio base:</span>
-              <span class="detail-value price">€{{ finca.precio_base || 0 }}</span>
+  @if (vista === 'lista') {
+    <div class="fincas">
+      @for (finca of fincasFiltradas; track finca.id) {
+        <article [class.apagada]="finca.estado !== 'activa'">
+          <app-foto [imagenes]="finca.imagenes" [alt]="'Foto de ' + finca.nombre" />
+          <div class="titulo">
+            <h2>{{ finca.nombre }}</h2>
+            @if (finca.valoracion_count) {
+              <span [attr.aria-label]="'Nota media ' + (finca.valoracion_avg | number: '1.1-1')">★ {{ finca.valoracion_avg | number: '1.1-1' }}</span>
+            }
+          </div>
+          <p class="suave">{{ finca.ubicacion }}. {{ finca.extension | number: '1.0-0' }} ha</p>
+          <p><strong>{{ finca.precio_base | number: '1.0-2' }} €</strong> por persona</p>
+          <div class="pie">
+            <span class="estado" [class]="finca.estado">{{ finca.estado | titlecase }}</span>
+            <button class="boton claro mini" type="button" [attr.aria-label]="'Editar ' + finca.nombre" (click)="abrirEdicion(finca)">Editar</button>
+            <button class="icono peligro" type="button" title="Eliminar" [attr.aria-label]="'Eliminar ' + finca.nombre" (click)="eliminarFinca(finca)"><i class="ph ph-trash" aria-hidden="true"></i></button>
+          </div>
+        </article>
+      } @empty {
+        @if (loading) {
+          @for (n of [1, 2, 3, 4]; track n) { <div class="hueco"></div> }
+        } @else {
+          <p class="vacio">{{ fincas.length ? 'Ninguna finca coincide con la búsqueda.' : 'Todavía no tienes fincas. Añade la primera para empezar a publicar jornadas.' }}</p>
+        }
+      }
+    </div>
+  } @else {
+    <div class="mapa">
+      <ul>
+        @for (finca of fincasFiltradas; track finca.id) {
+          <li>
+            <button type="button" [attr.aria-pressed]="elegida?.id === finca.id" (click)="elegida = finca">
+              <app-foto [imagenes]="finca.imagenes" [breve]="true" />
+              <span><strong>{{ finca.nombre }}</strong><small>{{ finca.latitud == null ? 'Sin situar en el mapa' : finca.ubicacion }}</small></span>
+            </button>
+          </li>
+        } @empty {
+          <li class="vacio">{{ loading ? 'Cargando fincas...' : 'Ninguna finca coincide con la búsqueda.' }}</li>
+        }
+      </ul>
+      <div class="lienzo">
+        @defer {
+          <app-mapa-fincas [fincas]="fincasFiltradas" [elegida]="elegida?.id" (elegir)="elegida = $event" />
+        } @placeholder {
+          <div class="hueco"></div>
+        } @error {
+          <p class="vacio">No se ha podido cargar el mapa. Recarga la página.</p>
+        }
+        @if (elegida; as finca) {
+          <div class="elegida">
+            <button class="icono" type="button" aria-label="Cerrar" (click)="elegida = null"><i class="ph ph-x" aria-hidden="true"></i></button>
+            <app-foto [imagenes]="finca.imagenes" [alt]="'Foto de ' + finca.nombre" />
+            <div>
+              <h2>{{ finca.nombre }}</h2>
+              <p class="suave">{{ finca.ubicacion }}. {{ finca.extension | number: '1.0-0' }} ha</p>
+              @if (finca.especies?.length) { <p>{{ finca.especies!.join(', ') }}</p> }
+              <div class="pie">
+                <strong>{{ finca.precio_base | number: '1.0-2' }} €</strong>
+                <button class="boton mini" type="button" (click)="abrirEdicion(finca)">{{ finca.latitud == null ? 'Situar en el mapa' : 'Editar' }}</button>
+              </div>
             </div>
           </div>
-
-          <div class="finca-tags">
-            <span class="tag">{{ finca.descripcion || 'Sin descripción' }}</span>
-          </div>
-
-          <div class="finca-actions">
-            <button class="btn-action btn-view" (click)="abrirEdicion(finca)"><i class="bi bi-pencil"></i> Editar</button>
-            <button class="btn-action btn-delete" (click)="eliminarFinca(finca.id!)"><i class="bi bi-trash"></i> Eliminar</button>
-          </div>
-        </div>
+        }
       </div>
-    } @empty {
-      <div class="empty-state" style="text-align: center; grid-column: 1 / -1; padding: 40px; color: #666;">
-        No se encontraron fincas que coincidan con tu búsqueda.
-      </div>
+    </div>
+    @if (sinPunto) {
+      <p class="suave pequeno nota">{{ sinPunto === 1 ? 'Hay una finca sin situar' : 'Hay ' + sinPunto + ' fincas sin situar' }}. Edítala y pulsa en el mapa para marcar su sitio.</p>
     }
-  </div>
-}
-
-@if (mostrarModal) {
-<div class="modal-overlay">
-  <div class="modal-container">
-    <div class="modal-header">
-      <h2>Editar Finca</h2>
-      <button class="btn-close" (click)="cerrarModal()">✕</button>
-    </div>
-
-    <div class="modal-body">
-      <form class="finca-form">
-        <div class="form-group">
-          <label>Nombre de la Finca</label>
-          <input type="text" name="nombre" [(ngModel)]="fincaEnEdicion.nombre" class="form-control">
-        </div>
-
-        <div class="form-group">
-          <label>Ubicación</label>
-          <input type="text" name="ubicacion" [(ngModel)]="fincaEnEdicion.ubicacion" class="form-control" placeholder="Ej: Andalucía, España">
-        </div>
-
-        <div class="form-group row-2">
-          <div>
-            <label>Extensión (ha)</label>
-            <input type="number" name="extension" [(ngModel)]="fincaEnEdicion.extension" class="form-control" placeholder="Ej: 25">
-          </div>
-          <div>
-            <label>Precio Base (€)</label>
-            <input type="number" name="precio_base" [(ngModel)]="fincaEnEdicion.precio_base" class="form-control" placeholder="Ej: 150">
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label>Descripción</label>
-          <textarea name="descripcion" [(ngModel)]="fincaEnEdicion.descripcion" class="form-control" rows="3" placeholder="Describe la finca..."></textarea>
-        </div>
-
-        <div class="form-group row-2">
-          <div>
-            <label>Estado</label>
-            <select name="estado" [(ngModel)]="fincaEnEdicion.estado" class="form-control">
-              <option value="activo">Activo</option>
-              <option value="pendiente">Pendiente</option>
-              <option value="inactivo">Inactivo</option>
-            </select>
-          </div>
-          <div>
-            <label>URL de la Imagen</label>
-            <input type="text" name="imagen" [(ngModel)]="fincaEnEdicion.imagen" class="form-control" placeholder="https://ejemplo.com/foto.jpg">
-          </div>
-        </div>
-      </form>
-    </div>
-
-    <div class="modal-footer">
-      <button class="btn-secondary" (click)="cerrarModal()">Cancelar</button>
-      <button class="btn-primary" [disabled]="guardando" (click)="guardarEdicion()">
-        {{ guardando ? 'Guardando...' : 'Guardar Cambios' }}
-      </button>
-    </div>
-  </div>
+  }
 </div>
+
+@if (enEdicion; as finca) {
+  <dialog appVentana aria-labelledby="titulo-finca" (close)="enEdicion = null">
+    <form (ngSubmit)="guardarEdicion()">
+      <header>
+        <h2 id="titulo-finca">{{ finca.id ? 'Editar finca' : 'Añadir finca' }}</h2>
+        <button class="icono" type="button" aria-label="Cerrar" (click)="enEdicion = null"><i class="ph ph-x" aria-hidden="true"></i></button>
+      </header>
+      <div class="cuerpo formulario">
+        @if (errorEdicion) {
+          <div class="aviso" role="alert">{{ errorEdicion }}</div>
+        }
+        <label class="campo">Nombre<input name="nombre" required [(ngModel)]="finca.nombre"></label>
+        <label class="campo">Ubicación<input name="ubicacion" required [(ngModel)]="finca.ubicacion"></label>
+        <div class="campo">
+          <span id="etiqueta-mapa">Situación en el mapa</span>
+          <span class="suave pequeno sitio">{{ finca.latitud == null ? 'Sin marcar. Pulsa en el mapa para situarla.' : 'Pulsa en otro sitio para moverla.' }}</span>
+          @defer {
+            <app-mapa-punto [latitud]="finca.latitud" [longitud]="finca.longitud" (mover)="finca.latitud = $event.latitud; finca.longitud = $event.longitud" />
+          }
+        </div>
+        <div class="dos">
+          <label class="campo">Extensión (ha)<input name="extension" type="number" min="0" step="0.01" [(ngModel)]="finca.extension"></label>
+          <label class="campo">Precio por persona (€)<input name="precio_base" type="number" min="0" step="0.01" [(ngModel)]="finca.precio_base"></label>
+        </div>
+        <label class="campo">Descripción<textarea name="descripcion" [(ngModel)]="finca.descripcion"></textarea></label>
+        @if (paginaPublica) {
+          <div class="campo">
+            <label for="fotos">Fotos</label>
+            <span class="suave pequeno sitio">{{ finca.imagenes?.length ? 'Tiene ' + finca.imagenes!.length + '. Las que elijas se añaden a esas.' : 'JPG, PNG o WebP, hasta 8 MB cada una.' }}</span>
+            <input id="fotos" type="file" accept="image/jpeg,image/png,image/webp" multiple (change)="elegirFotos($event)">
+          </div>
+          <div class="dos">
+            <label class="campo">Especies, separadas por comas<input name="especies" [(ngModel)]="especies"></label>
+            <label class="campo">Servicios, separados por comas<input name="servicios" [(ngModel)]="servicios"></label>
+          </div>
+          <label class="campo">Normas, una por línea<textarea name="normas" [(ngModel)]="finca.normas"></textarea></label>
+        }
+        <h3>Reservas y pago</h3>
+        <label class="marcar"><input name="peticiones" type="checkbox" [(ngModel)]="finca.admite_peticiones"><span>Admitir peticiones para otras fechas<small class="suave">Sin marcar, solo se puede reservar en las jornadas que publiques.</small></span></label>
+        <div class="dos">
+          @if (paginaPublica) { <label class="campo">Plazas por jornada<input name="capacidad" type="number" min="1" max="500" [(ngModel)]="finca.capacidad"></label> }
+          <label class="campo">Señal (% del total)<input name="senal" type="number" min="0" max="100" required [(ngModel)]="finca.senal_porcentaje"></label>
+          <label class="campo">Cancelación sin coste, días antes<input name="cancelacion" type="number" min="0" max="365" required [(ngModel)]="finca.dias_cancelacion"></label>
+        </div>
+        <label class="campo">Cómo pagar la señal
+          <textarea name="pago" maxlength="500" placeholder="Por ejemplo: Bizum al 600 000 000 con tu nombre y la fecha." [(ngModel)]="finca.instrucciones_pago"></textarea>
+          <span class="suave pequeno sitio">Lo verá el cliente cuando aceptes su reserva. El dinero va directo a tu cuenta.</span>
+        </label>
+        <label class="campo">Estado
+          <select name="estado" [(ngModel)]="finca.estado">
+            <option value="activa">Activa</option>
+            <option value="pausada">Pausada</option>
+            <option value="inactiva">Inactiva</option>
+          </select>
+        </label>
+      </div>
+      <footer>
+        <button class="boton claro" type="button" (click)="enEdicion = null">Cancelar</button>
+        <button class="boton" type="submit" [disabled]="guardando">{{ guardando ? 'Guardando...' : finca.id ? 'Guardar cambios' : 'Añadir finca' }}</button>
+      </footer>
+    </form>
+  </dialog>
 }

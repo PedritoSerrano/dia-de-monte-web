@@ -1,3 +1,6 @@
+import { Finca } from './finca';
+import { Reserva } from './reserva';
+
 export interface Evento {
   id?: number;
   id_finca: number;
@@ -9,6 +12,8 @@ export interface Evento {
   precio: number;
   plazas_max: number;
   estado: string;
+  finca?: Finca;
+  reservas?: Reserva[];
   created_at?: string;
   updated_at?: string;
 }

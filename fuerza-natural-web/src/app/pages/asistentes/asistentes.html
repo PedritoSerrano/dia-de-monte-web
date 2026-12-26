@@ -1,0 +1,66 @@
+<div class="pagina">
+  <a class="volver no-imprimir" routerLink="/calendario"><i class="ph ph-caret-left" aria-hidden="true"></i>Calendario</a>
+
+  @if (error) {
+    <div class="aviso" role="alert">{{ error }}<button class="boton claro mini" type="button" (click)="cargar()">Reintentar</button></div>
+  } @else if (!lista) {
+    <div class="hueco"></div>
+  } @else {
+    <header class="cabecera">
+      <div>
+        <h1>{{ lista.evento.tipo | tipoJornada }} en {{ lista.evento.finca?.nombre }}</h1>
+        <p class="dia">{{ lista.evento.fecha_inicio | date: "EEEE d 'de' MMMM 'de' y" }}. {{ resumen }}</p>
+      </div>
+      <div class="mandos no-imprimir">
+        <button class="boton claro" type="button" [disabled]="!filas.length" (click)="imprimir()"><i class="ph ph-printer" aria-hidden="true"></i>Imprimir</button>
+        <button class="boton claro" type="button" [disabled]="!filas.length" (click)="descargar()"><i class="ph ph-download-simple" aria-hidden="true"></i>Descargar para Excel</button>
+        <button class="boton" type="button" [disabled]="!confirmadas" (click)="abrirSorteo()"><i class="ph ph-shuffle" aria-hidden="true"></i>{{ sorteada ? 'Repetir sorteo' : 'Sortear puestos' }}</button>
+      </div>
+    </header>
+
+    <div class="tabla">
+      <table>
+        <thead><tr><th>Puesto</th><th>Nombre</th><th>DNI</th><th>Licencia</th><th>Seguro</th><th>Reserva de</th><th class="num">Falta por pagar</th></tr></thead>
+        <tbody>
+          @for (f of filas; track $index) {
+            <tr>
+              <td class="puesto">{{ f.puesto || '-' }}</td>
+              <td>@if (f.nombre) { <strong>{{ f.nombre }}</strong> } @else { <span class="falta">Sin nombre</span> }</td>
+              <td>@if (f.documento) { {{ f.documento }} } @else { <span class="falta">Falta</span> }</td>
+              <td>@if (f.licencia) { {{ f.licencia }} } @else if (caza) { <span class="falta">Falta</span> } @else { - }</td>
+              <td>@if (f.seguro) { {{ f.seguro }} } @else if (caza) { <span class="falta">Falta</span> } @else { - }</td>
+              <td>{{ f.cliente }}<small>{{ f.telefono }}</small></td>
+              <td class="num">@if (f.debe !== null) { {{ f.debe ? (f.debe | number: '1.0-2') + ' €' : 'Pagado' }} }</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="7" class="vacio">Aún no hay reservas confirmadas. Aparecerán aquí cuando las aceptes.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="suave pequeno pie">Cada cliente rellena los datos de su grupo desde «Mis reservas». Son datos personales: úsalos solo para organizar la jornada.</p>
+  }
+</div>
+
+@if (sorteo !== null) {
+  <dialog appVentana aria-labelledby="titulo-sorteo" (close)="sorteo = null">
+    <form (ngSubmit)="sortear()">
+      <header>
+        <h2 id="titulo-sorteo">Sortear puestos</h2>
+        <button class="icono" type="button" aria-label="Cerrar" (click)="sorteo = null"><i class="ph ph-x" aria-hidden="true"></i></button>
+      </header>
+      <div class="cuerpo formulario">
+        <p class="suave">{{ sorteada ? 'El sorteo anterior se borrará. ' : '' }}Se reparte un puesto al azar a cada persona y cada cliente ve el suyo en su reserva.</p>
+        @if (errorSorteo) { <div class="aviso" role="alert">{{ errorSorteo }}</div> }
+        <label class="campo">Puestos, uno por línea
+          <textarea name="puestos" rows="9" required [(ngModel)]="sorteo"></textarea>
+          <span class="suave pequeno normal">Hay {{ personas }} {{ personas === 1 ? 'persona' : 'personas' }}. Puedes escribir el nombre de la armada: «Traviesa 1», «Cierre 3».</span>
+        </label>
+      </div>
+      <footer>
+        <button class="boton claro" type="button" (click)="sorteo = null">Cancelar</button>
+        <button class="boton" type="submit" [disabled]="sorteando">{{ sorteando ? 'Sorteando...' : 'Sortear' }}</button>
+      </footer>
+    </form>
+  </dialog>
+}

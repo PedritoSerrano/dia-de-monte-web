@@ -1,143 +1,181 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { DecimalPipe, TitleCasePipe } from '@angular/common';
+import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { FincaService } from '../../../services/finca.services';
+import { firstValueFrom } from 'rxjs';
 import { Finca } from '../../../models/finca';
-import { environment } from '../../../../environments/environment';
+import { AuthService } from '../../../services/auth.services';
+import { FincaService } from '../../../services/finca.services';
+import { Avisos } from '../../../shared/avisos/avisos.service';
+import { Foto } from '../../../shared/foto/foto';
+import { MapaFincas } from '../../../shared/mapa/mapa-fincas';
+import { MapaPunto } from '../../../shared/mapa/mapa-punto';
+import { Ventana } from '../../../shared/ventana/ventana';
+import { mensajeDeError } from '../../../utils/errores';
 
 @Component({
   selector: 'app-gestion-fincas',
-  imports: [CommonModule, FormsModule],
+  imports: [DecimalPipe, FormsModule, Foto, MapaFincas, MapaPunto, TitleCasePipe, Ventana],
   templateUrl: './gestion-fincas.html',
   styleUrl: './gestion-fincas.css',
 })
 export class GestionFincas implements OnInit {
-  fincas: Finca[] = [];
+  private fincaService = inject(FincaService);
+  private avisos = inject(Avisos);
 
-  loading = false;
+  private auth = inject(AuthService);
+
+  /** La dirección que el organizador envía a sus clientes. El administrador no tiene fincas propias. */
+  readonly paginaPublica = this.auth.isAdmin() ? null : new URL(`organizador/${this.auth.getUser()?.id}`, document.baseURI).href;
+  especies = '';
+  servicios = '';
+  private fotos: File[] = [];
+
+  readonly filtros = [
+    { valor: '', texto: 'Todas' },
+    { valor: 'activa', texto: 'Activas' },
+    { valor: 'pausada', texto: 'Pausadas' },
+    { valor: 'inactiva', texto: 'Inactivas' },
+  ];
+
+  fincas: Finca[] = [];
+  fincasFiltradas: Finca[] = [];
+  vista: 'lista' | 'mapa' = 'lista';
+  elegida: Finca | null = null;
+  enEdicion: Finca | null = null;
+  loading = true;
+  guardando = false;
   error: string | null = null;
+  errorEdicion: string | null = null;
   filtroTexto = '';
   filtroEstado = '';
-
-  mostrarModal = false;
-  fincaEnEdicion: Finca = this.fincaVacia();
-  guardando = false;
-
-  constructor(private fincaService: FincaService) {}
 
   ngOnInit(): void {
     this.cargarFincas();
   }
 
-  get fincasFiltradas(): Finca[] {
-    return this.fincas.filter(f => {
-      const matchTexto = !this.filtroTexto || 
-        f.nombre.toLowerCase().includes(this.filtroTexto.toLowerCase()) ||
-        f.ubicacion.toLowerCase().includes(this.filtroTexto.toLowerCase());
-      
-      const matchEstado = !this.filtroEstado || f.estado === this.filtroEstado;
-      
-      return matchTexto && matchEstado;
-    });
+  get sinPunto(): number {
+    return this.fincasFiltradas.filter((f) => f.latitud == null || f.longitud == null).length;
+  }
+
+  /** Se guarda el resultado, en vez de calcularlo en la plantilla, para que el mapa solo se repinte al cambiar. */
+  filtrar(): void {
+    const texto = this.filtroTexto.trim().toLowerCase();
+
+    this.fincasFiltradas = this.fincas.filter((f) =>
+      (!this.filtroEstado || f.estado === this.filtroEstado)
+      && (!texto || `${f.nombre} ${f.ubicacion}`.toLowerCase().includes(texto)));
+    this.elegida = this.fincasFiltradas.find((f) => f.id === this.elegida?.id) ?? null;
+  }
+
+  contar(estado: string): number {
+    return estado ? this.fincas.filter((f) => f.estado === estado).length : this.fincas.length;
   }
 
   cargarFincas(): void {
-    this.loading = true;
     this.error = null;
     this.fincaService.getAll().subscribe({
-      next: (data) => {
-        this.fincas = data.map((f: any) => ({
-          ...f,
-          estado: f.estado === 'activa' ? 'activo' : f.estado === 'inactiva' ? 'inactivo' : f.estado,
-          imagen: this.resolverImagen(f),
-        }));
+      next: (fincas) => {
+        this.fincas = fincas;
+        this.filtrar();
         this.loading = false;
       },
-      error: (err) => {
-        this.error = 'Error al cargar las fincas';
+      error: () => {
+        this.error = 'No se han podido cargar las fincas.';
         this.loading = false;
-        console.error(err);
-      }
+      },
     });
   }
 
-  verDetalle(id: number): void {
-    alert('Próximamente: Vista detallada de la finca');
+  abrirNueva(): void {
+    this.abrirEdicion({
+      id_propietario: 0, nombre: '', ubicacion: '', extension: 0, descripcion: '', precio_base: 0, capacidad: 10,
+      estado: 'activa', senal_porcentaje: 0, dias_cancelacion: 15, admite_peticiones: true,
+    });
   }
 
   abrirEdicion(finca: Finca): void {
-    this.fincaEnEdicion = { ...finca };
-    this.mostrarModal = true;
+    this.errorEdicion = null;
+    this.fotos = [];
+    this.especies = finca.especies?.join(', ') ?? '';
+    this.servicios = finca.servicios?.join(', ') ?? '';
+    this.enEdicion = { ...finca };
   }
 
-  cerrarModal(): void {
-    this.mostrarModal = false;
-    this.fincaEnEdicion = this.fincaVacia();
+  elegirFotos(suceso: Event): void {
+    this.fotos = Array.from((suceso.target as HTMLInputElement).files ?? []);
   }
 
-  guardarEdicion(): void {
-    if (!this.fincaEnEdicion.id) return;
-
-    this.guardando = true;
-
-    const payload: any = {
-      nombre:      this.fincaEnEdicion.nombre,
-      ubicacion:   this.fincaEnEdicion.ubicacion,
-      extension:   this.fincaEnEdicion.extension,
-      descripcion: this.fincaEnEdicion.descripcion,
-      precio_base: Number(this.fincaEnEdicion.precio_base) || 0,
-      estado:      this.fincaEnEdicion.estado,
-    };
-
-    this.fincaService.update(this.fincaEnEdicion.id, payload).subscribe({
-      next: () => {
-        this.cargarFincas();
-        this.cerrarModal();
-        this.guardando = false;
-      },
-      error: (err) => {
-        this.error = 'Error al actualizar la finca';
-        this.guardando = false;
-        console.error(err);
-      }
-    });
-  }
-
-  eliminarFinca(id: number): void {
-    if (confirm('¿Estás seguro de que deseas eliminar esta finca? Esta acción no se puede deshacer.')) {
-      this.fincaService.delete(id).subscribe({
-        next: () => {
-          this.cargarFincas();
-        },
-        error: (err) => {
-          this.error = 'Error al eliminar la finca';
-          console.error(err);
-        }
-      });
+  async copiarEnlace(): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(this.paginaPublica!);
+      this.avisos.decir('Enlace copiado. Pégalo en WhatsApp o en tu web.');
+    } catch {
+      this.avisos.decir(this.paginaPublica!);
     }
   }
 
-  private resolverImagen(f: any): string {
-    const raw: string =
-      (Array.isArray(f.imagenes) && f.imagenes.length > 0 ? f.imagenes[0] : '') ||
-      f.imagen || '';
+  async guardarEdicion(): Promise<void> {
+    const finca = this.enEdicion;
+    if (!finca) return;
+    if (!finca.nombre.trim() || !finca.ubicacion.trim()) {
+      this.errorEdicion = 'Escribe el nombre y la ubicación.';
+      return;
+    }
 
-    if (!raw) return '';
-    if (raw.startsWith('http')) return raw;
+    const datos: Partial<Finca> = {
+      nombre: finca.nombre,
+      ubicacion: finca.ubicacion,
+      latitud: finca.latitud,
+      longitud: finca.longitud,
+      extension: Number(finca.extension) || 0,
+      descripcion: finca.descripcion,
+      precio_base: Number(finca.precio_base) || 0,
+      estado: finca.estado,
+      senal_porcentaje: Number(finca.senal_porcentaje) || 0,
+      dias_cancelacion: Number(finca.dias_cancelacion) || 0,
+      instrucciones_pago: finca.instrucciones_pago || null,
+      admite_peticiones: !!finca.admite_peticiones,
+      ...(this.paginaPublica && {
+        capacidad: finca.capacidad || null, especies: this.lista(this.especies), servicios: this.lista(this.servicios), normas: finca.normas ?? '',
+      }),
+    };
 
-    const serverBase = environment.apiUrl.replace('/api', '');
-    return serverBase + (raw.startsWith('/') ? raw : '/' + raw);
+    this.guardando = true;
+    this.errorEdicion = null;
+    try {
+      if (finca.id) await firstValueFrom(this.fincaService.update(finca.id, datos));
+      // Si después fallan las fotos, volver a guardar edita esta misma finca y no crea otra.
+      else finca.id = (await firstValueFrom(this.fincaService.create(datos))).finca.id;
+      if (this.fotos.length) await firstValueFrom(this.fincaService.subirFotos(finca.id!, this.fotos));
+      this.enEdicion = null;
+      this.avisos.decir('Finca guardada.');
+    } catch (err) {
+      this.errorEdicion = mensajeDeError(err, 'No se han podido guardar los cambios.');
+    } finally {
+      this.guardando = false;
+      this.cargarFincas();
+    }
   }
 
-  obtenerValoracionPromedio(finca: Finca): number {
-    return Number(finca.valoracion_avg) || 0;
+  private lista(texto: string): string[] {
+    return texto.split(',').map((t) => t.trim()).filter(Boolean);
   }
 
-  obtenerCantidadValoraciones(finca: Finca): number {
-    return Number(finca.valoracion_count) || 0;
-  }
+  async eliminarFinca(finca: Finca): Promise<void> {
+    const seguro = await this.avisos.confirmar(
+      `¿Eliminar ${finca.nombre}?`,
+      'También se borrarán sus jornadas y su historial de reservas. No se puede deshacer.',
+      'Eliminar',
+    );
+    if (!seguro) return;
 
-  private fincaVacia(): Finca {
-    return { id_propietario: 0, nombre: '', ubicacion: '', extension: 0, descripcion: '', estado: 'activo', imagen: '', precio_base: 0 };
+    this.fincaService.delete(finca.id!).subscribe({
+      next: () => {
+        this.fincas = this.fincas.filter((f) => f.id !== finca.id);
+        this.filtrar();
+        this.avisos.decir('Finca eliminada.');
+      },
+      error: (err) => this.avisos.decir(mensajeDeError(err, 'No se ha podido eliminar la finca.')),
+    });
   }
 }

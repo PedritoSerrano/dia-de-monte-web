@@ -1,0 +1,32 @@
+.portada { display: grid; align-items: end; min-height: min(440px, 58dvh); padding: 40px var(--margen) 34px; background: linear-gradient(rgb(10 13 14 / .12), rgb(10 13 14 / .66)), #2a2e2f url(../../../../public/assets/ciervo.jpg) center 34% / cover; }
+.dentro { width: 100%; max-width: calc(1520px - 2 * var(--margen)); margin: 0 auto; }
+h1 { max-width: 17em; color: #fff; font-size: clamp(32px, 4.4vw, 54px); }
+.buscar { display: grid; grid-template-columns: 1.5fr 1.1fr 1fr .7fr; margin-top: 26px; border-radius: 16px; background: #fff; overflow: hidden; }
+.buscar label { display: grid; padding: 12px 20px 10px; font-size: 14px; font-weight: 600; cursor: text; }
+.buscar label + label { border-left: 1px solid var(--linea); }
+.buscar label:focus-within { box-shadow: inset 0 0 0 2px var(--tinta); }
+.buscar :is(input, select) { width: 100%; min-height: 32px; padding: 0; border: 0; background: none; font-size: 17px; font-weight: 400; outline: 0; }
+.buscar input::placeholder { color: var(--tinta-2); }
+
+.dos-columnas { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 60px); align-items: start; }
+section header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 20px; margin-bottom: 16px; }
+section > .hueco { height: 124px; margin-bottom: 18px; }
+.nada { padding: 26px 0; border-top: 1px solid var(--linea); max-width: 34em; }
+aside { position: sticky; top: calc(var(--cabecera) + 24px); height: calc(100dvh - var(--cabecera) - 48px); max-height: 760px; border-radius: 14px; overflow: hidden; }
+aside > .hueco { height: 100%; }
+.elegida { position: absolute; left: 14px; right: 14px; bottom: 28px; display: grid; grid-template-columns: 128px minmax(0, 1fr); overflow: hidden; border-radius: 12px; background: #fff; box-shadow: 0 6px 24px rgb(0 0 0 / .28); }
+.elegida app-foto { height: 100%; }
+.elegida > div { padding: 14px 44px 14px 16px; }
+.elegida .boton { margin-top: 10px; }
+.elegida .icono { position: absolute; top: 6px; right: 6px; }
+
+@media (max-width: 960px) {
+  .dos-columnas { grid-template-columns: minmax(0, 1fr); }
+  aside { position: relative; top: 0; height: 420px; }
+}
+@media (max-width: 760px) {
+  .buscar { grid-template-columns: 1fr 1fr; }
+  .buscar label { padding: 10px 16px 8px; }
+  .buscar label:nth-child(3) { border-left: 0; }
+  .buscar label:nth-child(n + 3) { border-top: 1px solid var(--linea); }
+}

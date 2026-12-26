@@ -1,226 +1,152 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { DatePipe, DecimalPipe, TitleCasePipe } from '@angular/common';
+import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ReservaService } from '../../../services/reserva.services';
-import { EventoService } from '../../../services/evento.services';
-import { ComprovanteService } from '../../../services/comprovante.services';
-import { Reserva as ReservaModel } from '../../../models/reserva';
+import { ActivatedRoute } from '@angular/router';
 import { Evento } from '../../../models/evento';
-import { Comprovante } from '../../../models/comprovante';
+import { Reserva as ReservaModel } from '../../../models/reserva';
+import { EventoService } from '../../../services/evento.services';
+import { ReservaService } from '../../../services/reserva.services';
+import { RespuestaReservas } from '../../../services/respuesta-reservas';
+import { Avisos } from '../../../shared/avisos/avisos.service';
+import { Foto } from '../../../shared/foto/foto';
+import { Ventana } from '../../../shared/ventana/ventana';
+import { cuentaComoIngreso, plazasOcupadas, sumarIngresos } from '../../../utils/estadisticas';
+import { mensajeDeError } from '../../../utils/errores';
+import { claveDia } from '../../../utils/fechas';
+import { ClientePipe, estadoPago, nombreCliente } from '../../../utils/reserva';
+import { TipoJornadaPipe } from '../../../utils/tipo-jornada';
 
 @Component({
   selector: 'app-reserva',
-  imports: [CommonModule, FormsModule],
+  imports: [ClientePipe, DatePipe, DecimalPipe, FormsModule, Foto, TipoJornadaPipe, TitleCasePipe, Ventana],
   templateUrl: './reserva.html',
   styleUrl: './reserva.css',
 })
 export class ReservaComponent implements OnInit {
-  reservas: ReservaModel[] = [];
-  eventos: Evento[] = [];
-  comprobantes: Comprovante[] = [];
-  reservaSeleccionada: ReservaModel | null = null;
-  nuevaReserva: ReservaModel = {
-    id_evento: 0,
-    id_usuario: 0,
-    fecha_reserva: new Date().toISOString(),
-    estado: 'pendiente',
-    metodo_pago: 'efectivo'
-  };
-  loading = false;
-  error: string | null = null;
-  modoCrear = false;
-  filtroTexto = '';
-  filtroEstado = '';
+  private reservaService = inject(ReservaService);
+  private eventoService = inject(EventoService);
+  private avisos = inject(Avisos);
+  protected respuesta = inject(RespuestaReservas);
 
-  constructor(
-    private reservaService: ReservaService,
-    private eventoService: EventoService,
-    private comprovanteService: ComprovanteService
-  ) {}
+  readonly filtros = [
+    { valor: '', texto: 'Todas' },
+    { valor: 'pendiente', texto: 'Pendientes' },
+    { valor: 'confirmada', texto: 'Confirmadas' },
+    { valor: 'completada', texto: 'Completadas' },
+    { valor: 'cancelada', texto: 'Canceladas' },
+  ];
+
+  reservas: ReservaModel[] = [];
+  jornadas: { evento: Evento; libres: number }[] | null = null;
+  nueva: Partial<ReservaModel> | null = null;
+  errorNueva: string | null = null;
+  guardando = false;
+  pagado = 0;
+  seleccionada: ReservaModel | null = null;
+  loading = true;
+  error: string | null = null;
+  filtroTexto = '';
+  filtroEstado = inject(ActivatedRoute).snapshot.queryParamMap.get('estado') ?? '';
 
   ngOnInit(): void {
     this.cargarReservas();
-    this.cargarEventos();
-    this.cargarComprobantes();
-  }
-
-  get totalReservas(): number {
-    return this.reservas.length;
-  }
-
-  get reservasConfirmadas(): number {
-    return this.reservas.filter(r => r.estado === 'confirmada').length;
-  }
-
-  get reservasPendientes(): number {
-    return this.reservas.filter(r => r.estado === 'pendiente').length;
   }
 
   get totalIngresos(): number {
-    return this.reservas
-      .filter(r => r.estado === 'confirmada')
-      .reduce((acc, r) => acc + this.obtenerPrecioEvento(r.id_evento), 0);
+    return sumarIngresos(this.reservas);
+  }
+
+  get totalCobrado(): number {
+    return this.reservas.reduce((suma, r) => suma + (cuentaComoIngreso(r) ? Number(r.pagado) : 0), 0);
+  }
+
+  textoPago(reserva: ReservaModel): string {
+    if (reserva.estado === 'pendiente') return '';
+    return { 'sin-senal': '', 'falta-senal': 'falta la señal', senal: 'señal recibida', pagada: 'pagada', devolver: 'hay dinero cobrado' }[estadoPago(reserva)];
+  }
+
+  celebrada(reserva: ReservaModel): boolean {
+    return (reserva.evento?.fecha_inicio ?? '').slice(0, 10) <= claveDia(new Date());
+  }
+
+  abrir(reserva: ReservaModel): void {
+    this.pagado = Number(reserva.pagado) || 0;
+    this.seleccionada = reserva;
+  }
+
+  async guardarPago(reserva: ReservaModel): Promise<void> {
+    // El aviso sale detrás de la ventana: se cierra antes.
+    this.seleccionada = null;
+    await this.respuesta.apuntarPago(reserva, this.pagado || 0);
+  }
+
+  abrirNueva(): void {
+    this.errorNueva = null;
+    this.nueva = { id_evento: 0, nombre_cliente: '', numero_personas: 1, telefono_cliente: '', email_cliente: '' };
+    this.eventoService.getAll().subscribe({
+      next: (eventos) => (this.jornadas = eventos
+        .filter((e) => e.estado === 'activo' && e.fecha_inicio.slice(0, 10) >= claveDia(new Date()))
+        .map((evento) => ({ evento, libres: evento.plazas_max - plazasOcupadas(evento) }))
+        .filter((j) => j.libres > 0)
+        .sort((a, b) => a.evento.fecha_inicio.localeCompare(b.evento.fecha_inicio))),
+      error: () => (this.errorNueva = 'No se han podido cargar las jornadas.'),
+    });
+  }
+
+  guardarNueva(): void {
+    const n = this.nueva;
+    if (!n?.id_evento || !n.nombre_cliente?.trim()) {
+      this.errorNueva = 'Elige una jornada y escribe el nombre.';
+      return;
+    }
+
+    this.guardando = true;
+    this.reservaService.create({ ...n, telefono_cliente: n.telefono_cliente || null, email_cliente: n.email_cliente || null }).subscribe({
+      next: () => {
+        this.guardando = false;
+        this.nueva = null;
+        this.avisos.decir('Reserva apuntada.');
+        this.cargarReservas();
+      },
+      error: (err) => {
+        this.guardando = false;
+        this.errorNueva = mensajeDeError(err, 'No se ha podido apuntar la reserva.');
+      },
+    });
   }
 
   get reservasFiltradas(): ReservaModel[] {
-    return this.reservas.filter(r => {
-      const texto = this.filtroTexto.toLowerCase();
-      const matchTexto = !texto ||
-        r.id?.toString().includes(texto) ||
-        this.obtenerNombreEvento(r.id_evento).toLowerCase().includes(texto) ||
-        (r.usuario?.name || '').toLowerCase().includes(texto) ||
-        (r.usuario?.email || '').toLowerCase().includes(texto);
+    const texto = this.filtroTexto.trim().toLowerCase();
 
-      const matchEstado = !this.filtroEstado || r.estado === this.filtroEstado;
-
-      return matchTexto && matchEstado;
+    return this.reservas.filter((r) => {
+      const campos = [`r${r.id}`, r.evento?.titulo, r.evento?.finca?.nombre, nombreCliente(r), r.usuario?.email, r.telefono_cliente];
+      return (!this.filtroEstado || r.estado === this.filtroEstado)
+        && (!texto || campos.some((c) => c?.toLowerCase().includes(texto)));
     });
+  }
+
+  contar(estado: string): number {
+    return estado ? this.reservas.filter((r) => r.estado === estado).length : this.reservas.length;
   }
 
   cargarReservas(): void {
     this.loading = true;
     this.error = null;
     this.reservaService.getAll().subscribe({
-      next: (data) => {
-        this.reservas = data;
+      next: (reservas) => {
+        this.reservas = reservas.sort((a, b) => (b.id ?? 0) - (a.id ?? 0));
         this.loading = false;
       },
-      error: (err) => {
-        this.error = 'Error al cargar las reservas';
-        this.loading = false;
-        console.error(err);
-      }
-    });
-  }
-
-  cargarEventos(): void {
-    this.eventoService.getAll().subscribe({
-      next: (data) => {
-        this.eventos = data;
-      },
-      error: (err) => {
-        console.error('Error al cargar eventos', err);
-      }
-    });
-  }
-
-  cargarComprobantes(): void {
-    this.comprovanteService.getAll().subscribe({
-      next: (data) => {
-        this.comprobantes = data;
-      },
-      error: (err) => {
-        console.error('Error al cargar comprobantes', err);
-      }
-    });
-  }
-
-  verDetalle(id: number): void {
-    this.reservaService.getById(id).subscribe({
-      next: (data) => {
-        this.reservaSeleccionada = data;
-      },
-      error: (err) => {
-        this.error = 'Error al cargar la reserva';
-        console.error(err);
-      }
-    });
-  }
-
-  crearReserva(): void {
-    this.loading = true;
-    this.error = null;
-
-    this.reservaService.create(this.nuevaReserva).subscribe({
-      next: (data) => {
-        this.cargarReservas();
-        this.cerrarFormulario();
+      error: () => {
+        this.error = 'No se han podido cargar las reservas.';
         this.loading = false;
       },
-      error: (err) => {
-        this.error = 'Error al crear la reserva';
-        this.loading = false;
-        console.error(err);
-      }
     });
   }
 
-  actualizarReserva(id: number, reserva: ReservaModel): void {
-    this.reservaService.update(id, reserva).subscribe({
-      next: (data) => {
-        this.cargarReservas();
-        this.reservaSeleccionada = null;
-      },
-      error: (err) => {
-        this.error = 'Error al actualizar la reserva';
-        console.error(err);
-      }
-    });
-  }
-
-  eliminarReserva(id: number): void {
-    if (confirm('¿Estás seguro de eliminar esta reserva?')) {
-      this.reservaService.delete(id).subscribe({
-        next: () => {
-          this.cargarReservas();
-        },
-        error: (err) => {
-          this.error = 'Error al eliminar la reserva';
-          console.error(err);
-        }
-      });
-    }
-  }
-
-  cambiarEstado(id: number, nuevoEstado: string): void {
-    const reserva = this.reservas.find(r => r.id === id);
-    if (reserva) {
-      reserva.estado = nuevoEstado;
-      this.actualizarReserva(id, reserva);
-    }
-  }
-
-  abrirFormulario(): void {
-    this.modoCrear = true;
-    this.nuevaReserva = {
-      id_evento: 0,
-      id_usuario: 0,
-      fecha_reserva: new Date().toISOString(),
-      estado: 'pendiente',
-      metodo_pago: 'efectivo'
-    };
-  }
-
-  cerrarFormulario(): void {
-    this.modoCrear = false;
-  }
-
-  obtenerNombreEvento(eventoId: number): string {
-    const evento = this.eventos.find(e => e.id === eventoId);
-    return evento ? evento.titulo : 'Evento no encontrado';
-  }
-
-  obtenerTipoEvento(eventoId: number): string {
-    const evento = this.eventos.find(e => e.id === eventoId);
-    return evento ? evento.tipo : '-';
-  }
-
-  obtenerFechaEvento(eventoId: number): string {
-    const evento = this.eventos.find(e => e.id === eventoId);
-    return evento ? evento.fecha_inicio : '-';
-  }
-
-  obtenerPrecioEvento(eventoId: number): number {
-    const evento = this.eventos.find(e => e.id === eventoId);
-    return evento ? Number(evento.precio) || 0 : 0;
-  }
-
-  obtenerPlazasEvento(eventoId: number): number {
-    const evento = this.eventos.find(e => e.id === eventoId);
-    return evento ? evento.plazas_max : 0;
-  }
-
-  obtenerComprobanteReserva(reservaId: number): Comprovante | undefined {
-    return this.comprobantes.find(c => c.id_reserva === reservaId);
+  async cambiarEstado(reserva: ReservaModel, estado: string): Promise<void> {
+    // La ficha se cierra antes: la pregunta de confirmación ocupa su lugar.
+    this.seleccionada = null;
+    await this.respuesta.cambiar(reserva, estado);
   }
 }

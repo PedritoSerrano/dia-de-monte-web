@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { environment } from '../../environments/environment.prod';
+import { environment } from '../../environments/environment';
 import { Comprovante } from '../models/comprovante';
 
 
@@ -9,7 +9,7 @@ import { Comprovante } from '../models/comprovante';
   providedIn: 'root'
 })
 export class ComprovanteService {
-  private apiUrl = `${environment.apiUrl}/Comprovante`;
+  private apiUrl = `${environment.apiUrl}/comprovantes`;
 
   constructor(private http: HttpClient) {}
 

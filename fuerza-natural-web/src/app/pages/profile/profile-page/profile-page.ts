@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { UsuarioService } from '../../../services/usuario.services';
 import { AuthService } from '../../../services/auth.services';
@@ -7,7 +7,7 @@ import { Usuario } from '../../../models/usuario';
 
 @Component({
   selector: 'app-profile-page',
-  imports: [CommonModule, FormsModule],
+  imports: [FormsModule],
   templateUrl: './profile-page.html',
   styleUrl: './profile-page.css',
 })

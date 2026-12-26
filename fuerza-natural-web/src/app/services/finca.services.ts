@@ -1,40 +1,43 @@
-import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { Finca } from '../models/finca';
+import { AuthService } from './auth.services';
+import { todasLasPaginas } from './paginas';
 
-
-@Injectable({
-  providedIn: 'root'
-})
+/** Fincas del panel: todas para el administrador; para un organizador, las suyas. */
+@Injectable({ providedIn: 'root' })
 export class FincaService {
-  private apiUrl = `${environment.apiUrl}/fincas`;
+  private http = inject(HttpClient);
+  private auth = inject(AuthService);
 
-  constructor(private http: HttpClient) {}
+  private get url(): string {
+    return `${environment.apiUrl}/${this.auth.isAdmin() ? 'fincas' : 'mis-fincas'}`;
+  }
 
   getAll(): Observable<Finca[]> {
-    return this.http.get<any>(this.apiUrl).pipe(
-      map(response => {
-        return Array.isArray(response) ? response : (response.data || []);
-      })
-    );
+    return this.auth.isAdmin() ? todasLasPaginas<Finca>(this.http, this.url) : this.http.get<Finca[]>(this.url);
   }
 
-  getById(id: number): Observable<Finca> {
-    return this.http.get<Finca>(`${this.apiUrl}/${id}`);
+  update(id: number, finca: Partial<Finca>): Observable<unknown> {
+    const url = `${this.url}/${id}`;
+    return this.auth.isAdmin() ? this.http.put(url, finca) : this.http.patch(url, finca);
   }
 
-  create(finca: Finca): Observable<Finca> {
-    return this.http.post<Finca>(this.apiUrl, finca);
+  create(finca: Partial<Finca>): Observable<{ finca: Finca }> {
+    return this.http.post<{ finca: Finca }>(this.url, finca);
   }
 
-  update(id: number, finca: Finca): Observable<Finca> {
-    return this.http.put<Finca>(`${this.apiUrl}/${id}`, finca);
+  /** Se suman a las que ya tiene. PHP solo lee archivos en un POST, así que el PATCH va dentro. */
+  subirFotos(id: number, fotos: File[]): Observable<{ finca: Finca }> {
+    const datos = new FormData();
+    datos.append('_method', 'PATCH');
+    fotos.forEach((foto) => datos.append('imagenes[]', foto));
+    return this.http.post<{ finca: Finca }>(`${this.url}/${id}`, datos);
   }
 
   delete(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+    return this.http.delete<void>(`${this.url}/${id}`);
   }
 }
