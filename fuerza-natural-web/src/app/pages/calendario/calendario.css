@@ -34,6 +34,11 @@
 .detalle h2 { margin-bottom: 6px; }
 .cuando::first-letter { text-transform: uppercase; }
 .libres { margin-top: 10px; font-weight: 600; }
+.detalle app-ficha-jornada { display: block; margin-top: 20px; }
+fieldset { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 0; padding: 0; border: 0; }
+legend { padding: 0; margin-bottom: 4px; font-size: 15px; font-weight: 600; }
+fieldset label { display: flex; align-items: center; gap: 9px; min-height: 40px; cursor: pointer; }
+fieldset input { width: 20px; height: 20px; margin: 0; accent-color: var(--naranja); }
 .botones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 ul { margin: 0; padding: 0; list-style: none; }
 li { display: flex; align-items: center; gap: 8px; padding: 13px 0; border-top: 1px solid var(--linea); }

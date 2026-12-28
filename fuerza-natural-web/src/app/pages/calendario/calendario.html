@@ -67,6 +67,8 @@
               <button class="boton peligro mini" type="button" (click)="cancelar(e)">Cancelar jornada</button>
             }
           </div>
+          <app-ficha-jornada [ficha]="e" />
+          @if (!e.cupo && e.tipo !== 'visita' && e.fecha_inicio.slice(0, 10) >= claveHoy) { <p class="suave pequeno">Falta el cupo. Es lo primero que mira quien va a reservar.</p> }
         </div>
         <ul>
           @for (r of reservasDe(e); track r.id) {
@@ -117,7 +119,33 @@
           <label class="campo">Precio por persona (€)<input name="precio" type="number" min="0" step="0.01" required [(ngModel)]="n.precio"></label>
           <label class="campo">Plazas<input name="plazas" type="number" min="1" max="500" required [(ngModel)]="n.plazas_max"></label>
         </div>
-        @if (n.conReservas) { <p class="suave pequeno">Ya hay reservas: solo puedes cambiar el precio de las siguientes y las plazas. Para moverla de día, cancélala y crea otra.</p> }
+        @if (n.tipo !== 'visita') {
+          @if (especiesFinca.length) {
+            <fieldset>
+              <legend>Especies que se cazan</legend>
+              @for (e of especiesFinca; track e) {
+                <label><input type="checkbox" [name]="'especie-' + e" [ngModel]="n.especies.includes(e)" (ngModelChange)="marcar(e, $event)">{{ e }}</label>
+              }
+            </fieldset>
+          }
+          <label class="campo">Cupo por cazador<input name="cupo" maxlength="200" placeholder="2 venados, jabalí libre" [(ngModel)]="n.cupo"></label>
+          <div class="dos">
+            <label class="campo">Terreno
+              <select name="terreno" [(ngModel)]="n.terreno">
+                <option [ngValue]="null">Sin indicar</option>
+                <option value="abierto">Finca abierta</option>
+                <option value="cercado">Finca cercada</option>
+              </select>
+            </label>
+            <label class="campo">Garantía<input name="garantia" maxlength="200" placeholder="Un venado tirado por puesto" [(ngModel)]="n.garantia"></label>
+          </div>
+        }
+        <label class="campo">Qué incluye<input name="incluye" maxlength="200" placeholder="Desayuno, comida y traslado al puesto" [(ngModel)]="n.incluye"></label>
+        @if (n.tipo !== 'visita') {
+          <label class="campo">Último resultado<input name="resultado" maxlength="200" placeholder="14 venados y 19 jabalíes con 30 puestos" [(ngModel)]="n.ultimo_resultado"></label>
+        }
+        <label class="campo">Más detalles<textarea name="detalles" rows="3" maxlength="2000" placeholder="Hora de la junta, rehalas, alojamiento cercano" [(ngModel)]="n.detalles"></textarea></label>
+        @if (n.conReservas) { <p class="suave pequeno">Ya hay reservas: no puedes cambiar la finca, el día ni el tipo, y el precio nuevo solo vale para las siguientes. Si cambias las condiciones, avisaremos por correo a quien ya ha reservado.</p> }
       </div>
       <footer>
         <button class="boton claro" type="button" (click)="nueva = null">Cancelar</button>

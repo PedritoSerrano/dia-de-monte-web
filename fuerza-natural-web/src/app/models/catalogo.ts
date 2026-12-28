@@ -1,13 +1,16 @@
+import { Ficha } from './evento';
 import { Finca } from './finca';
 
 /** Una jornada abierta, tal como la ve cualquiera. */
-export interface Jornada {
+export interface Jornada extends Ficha {
   id: number;
   tipo: string;
   fecha: string;
   precio: string;
   plazas_max: number;
   plazas_libres: number;
+  especies: string[];
+  detalles: string | null;
   finca?: Pick<Finca, 'nombre' | 'ubicacion' | 'imagenes'> & { id: number };
 }
 

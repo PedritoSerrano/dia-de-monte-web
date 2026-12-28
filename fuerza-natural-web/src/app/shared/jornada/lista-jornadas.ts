@@ -20,6 +20,7 @@ import { Foto } from '../foto/foto';
             <div>
               <h3>{{ j.tipo | tipoJornada }} en {{ j.finca?.nombre }}</h3>
               <p class="suave">{{ j.finca?.ubicacion }}</p>
+              @if (j.cupo) { <p class="cupo">{{ j.cupo }}</p> }
               <p class="plazas" [class.pocas]="j.plazas_libres > 0 && j.plazas_libres <= 3">{{ plazas(j.plazas_libres) }}</p>
             </div>
             <strong>{{ j.precio | number: '1.0-2' }} €</strong>
@@ -37,6 +38,7 @@ import { Foto } from '../foto/foto';
     time { display: grid; justify-items: center; line-height: 1.25; }
     time b { font-size: 28px; font-weight: 600; letter-spacing: -.03em; line-height: 1.1; }
     time small { font-size: 14px; color: var(--tinta-2); }
+    .cupo { margin-top: 4px; }
     .plazas { margin-top: 4px; font-size: 15px; }
     .pocas { color: var(--naranja-2); font-weight: 600; }
     strong { font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }

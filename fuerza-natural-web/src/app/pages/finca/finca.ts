@@ -10,6 +10,7 @@ import { CatalogoService } from '../../services/catalogo.service';
 import { MisReservasService } from '../../services/mis-reservas.service';
 import { Avisos } from '../../shared/avisos/avisos.service';
 import { Foto } from '../../shared/foto/foto';
+import { FichaJornada } from '../../shared/jornada/ficha-jornada';
 import { MapaFincas } from '../../shared/mapa/mapa-fincas';
 import { mensajeDeError } from '../../utils/errores';
 import { claveDia, leerDia } from '../../utils/fechas';
@@ -18,7 +19,7 @@ import { TipoJornadaPipe } from '../../utils/tipo-jornada';
 /** Ficha pública de una finca, con la reserva al lado. Para enviarla hay que entrar; lo elegido no se pierde. */
 @Component({
   selector: 'app-finca',
-  imports: [DatePipe, DecimalPipe, FormsModule, Foto, MapaFincas, RouterLink, TipoJornadaPipe],
+  imports: [DatePipe, DecimalPipe, FichaJornada, FormsModule, Foto, MapaFincas, RouterLink, TipoJornadaPipe],
   templateUrl: './finca.html',
   styleUrl: './finca.css',
 })

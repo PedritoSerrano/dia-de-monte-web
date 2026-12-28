@@ -5,10 +5,16 @@
       <label><span>Dónde</span><input name="texto" type="search" placeholder="Provincia o finca" [(ngModel)]="texto" (ngModelChange)="filtrar()"></label>
       <label><span>Qué</span>
         <select name="tipo" [(ngModel)]="tipo" (ngModelChange)="filtrar()">
-          <option value="">Cualquier jornada</option>
+          <option value="">Todas</option>
           <option value="monteria">Montería</option>
           <option value="rececho">Rececho</option>
           <option value="visita">Visita</option>
+        </select>
+      </label>
+      <label><span>Especie</span>
+        <select name="especie" [(ngModel)]="especie" (ngModelChange)="filtrar()">
+          <option value="">Todas</option>
+          @for (e of especies; track e) { <option [value]="e">{{ e }}</option> }
         </select>
       </label>
       <label><span>Desde</span><input name="desde" type="date" [min]="hoy" [(ngModel)]="desde" (ngModelChange)="filtrar()"></label>

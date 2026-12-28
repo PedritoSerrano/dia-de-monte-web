@@ -3,7 +3,7 @@ import { Component, ElementRef, Injector, OnInit, afterNextRender, inject, viewC
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
-import { Evento } from '../../models/evento';
+import { Evento, Ficha } from '../../models/evento';
 import { Finca } from '../../models/finca';
 import { Reserva } from '../../models/reserva';
 import { EventoService } from '../../services/evento.services';
@@ -12,6 +12,7 @@ import { ReservaService } from '../../services/reserva.services';
 import { RespuestaReservas } from '../../services/respuesta-reservas';
 import { Avisos } from '../../shared/avisos/avisos.service';
 import { Foto } from '../../shared/foto/foto';
+import { FichaJornada } from '../../shared/jornada/ficha-jornada';
 import { Ventana } from '../../shared/ventana/ventana';
 import { Fila, lunes, montarCalendario } from '../../utils/calendario';
 import { plazasOcupadas } from '../../utils/estadisticas';
@@ -20,20 +21,24 @@ import { claveDia, diasEntre, leerDia, sumarDias } from '../../utils/fechas';
 import { ClientePipe } from '../../utils/reserva';
 import { TipoJornadaPipe } from '../../utils/tipo-jornada';
 
-interface NuevaJornada {
+interface NuevaJornada extends Ficha {
   id_finca: number | null;
   tipo: string;
   fecha: string;
   precio: number;
   plazas_max: number;
+  especies: string[];
+  detalles: string | null;
   /** Solo al editar. */
   id?: number;
   conReservas?: boolean;
 }
 
+const SIN_FICHA = { especies: [], cupo: null, terreno: null, garantia: null, incluye: null, ultimo_resultado: null, detalles: null };
+
 @Component({
   selector: 'app-calendario',
-  imports: [ClientePipe, DatePipe, DecimalPipe, FormsModule, Foto, RouterLink, TipoJornadaPipe, TitleCasePipe, Ventana],
+  imports: [ClientePipe, DatePipe, DecimalPipe, FichaJornada, FormsModule, Foto, RouterLink, TipoJornadaPipe, TitleCasePipe, Ventana],
   providers: [TipoJornadaPipe],
   templateUrl: './calendario.html',
   styleUrl: './calendario.css',
@@ -64,6 +69,8 @@ export class Calendario implements OnInit {
   guardando = false;
   error = false;
   errorNueva: string | null = null;
+  /** Las que se pueden marcar en la jornada abierta. */
+  especiesFinca: string[] = [];
 
   private eventos: Evento[] = [];
   private reservas: Reserva[] = [];
@@ -140,13 +147,16 @@ export class Calendario implements OnInit {
 
   abrirNueva(finca?: Finca, fecha = ''): void {
     this.errorNueva = null;
-    this.nueva = { id_finca: finca?.id ?? null, tipo: 'monteria', fecha, precio: 0, plazas_max: 10 };
+    this.nueva = { id_finca: finca?.id ?? null, tipo: 'monteria', fecha, precio: 0, plazas_max: 10, ...SIN_FICHA };
     this.usarDatosDeFinca();
   }
 
   usarDatosDeFinca(): void {
     const finca = this.fincas.find((f) => f.id === this.nueva?.id_finca);
     if (!finca || !this.nueva) return;
+    this.especiesFinca = finca.especies ?? [];
+    this.nueva.especies = [...this.especiesFinca];
+    if (this.nueva.id) return;
     this.nueva.precio = Number(finca.precio_base) || 0;
     this.nueva.plazas_max = finca.capacidad || 10;
   }
@@ -158,18 +168,25 @@ export class Calendario implements OnInit {
       this.errorNueva = 'Elige una finca y una fecha.';
       return;
     }
+    if (n.tipo !== 'visita' && this.especiesFinca.length && !n.especies.length) {
+      this.errorNueva = 'Marca al menos una especie.';
+      return;
+    }
 
     const titulo = `${this.nombreTipo.transform(n.tipo)} en ${finca.nombre}`;
     this.guardando = true;
     this.errorNueva = null;
     const datos = {
-      id_finca: finca.id!, tipo: n.tipo, titulo, descripcion: titulo,
-      fecha_inicio: n.fecha, fecha_fin: n.fecha, precio: n.precio, plazas_max: n.plazas_max,
+      precio: n.precio, plazas_max: n.plazas_max, titulo, descripcion: n.detalles?.trim() || null,
+      cupo: n.cupo, terreno: n.terreno, garantia: n.garantia, incluye: n.incluye, ultimo_resultado: n.ultimo_resultado,
+      // Todas es lo mismo que no elegir: así, si la finca añade una especie, también sale.
+      especies: n.especies.join() === (finca.especies ?? []).join() ? null : n.especies,
     };
+    const fijos = { id_finca: finca.id!, tipo: n.tipo, fecha_inicio: n.fecha, fecha_fin: n.fecha };
     // Con reservas hechas solo se envía lo que se puede cambiar.
     const peticion = n.id
-      ? this.eventoService.update(n.id, n.conReservas ? { precio: n.precio, plazas_max: n.plazas_max } : datos)
-      : this.eventoService.create({ ...datos, estado: 'activo' });
+      ? this.eventoService.update(n.id, n.conReservas ? datos : { ...datos, ...fijos })
+      : this.eventoService.create({ ...datos, ...fijos, estado: 'activo' });
     peticion.subscribe({
       next: (evento) => {
         this.guardando = false;
@@ -188,10 +205,20 @@ export class Calendario implements OnInit {
 
   abrirCambio(evento: Evento): void {
     this.errorNueva = null;
+    const especies = this.fincas.find((f) => f.id === evento.id_finca)?.especies ?? [];
+    this.especiesFinca = [...new Set([...especies, ...(evento.especies ?? [])])];
     this.nueva = {
+      especies: [...(evento.especies ?? especies)], cupo: evento.cupo ?? null, terreno: evento.terreno ?? null, garantia: evento.garantia ?? null,
+      incluye: evento.incluye ?? null, ultimo_resultado: evento.ultimo_resultado ?? null, detalles: evento.descripcion === evento.titulo ? null : evento.descripcion,
       id: evento.id, id_finca: evento.id_finca, tipo: evento.tipo, fecha: evento.fecha_inicio.slice(0, 10),
       precio: Number(evento.precio), plazas_max: evento.plazas_max, conReservas: plazasOcupadas(evento) > 0,
     };
+  }
+
+  /** Siempre en el orden de la finca: así marcar y desmarcar no cuenta como un cambio. */
+  marcar(especie: string, si: boolean): void {
+    const n = this.nueva!;
+    n.especies = this.especiesFinca.filter((e) => (e === especie ? si : n.especies.includes(e)));
   }
 
   async cancelar(evento: Evento): Promise<void> {

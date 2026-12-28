@@ -17,6 +17,15 @@
         </p>
         <p class="suave organiza">Organiza <a [routerLink]="['/organizador', finca.organizador.id]">{{ finca.organizador.nombre }}</a></p>
 
+        @if (jornada; as j) {
+          <section class="jornada" aria-live="polite">
+            <h2>{{ j.tipo | tipoJornada }} del {{ dia(j.fecha) | date: "EEEE d 'de' MMMM" }}</h2>
+            <app-ficha-jornada [ficha]="j" />
+            @if (j.detalles) { <p class="descripcion">{{ j.detalles }}</p> }
+          </section>
+          <h2>La finca</h2>
+        }
+
         @if (finca.descripcion) { <p class="descripcion">{{ finca.descripcion }}</p> }
 
         <dl class="ficha">
@@ -54,7 +63,7 @@
             @for (j of jornadas; track j.id) {
               <label [class.elegida]="elegida === j.id" [class.completa]="!j.plazas_libres">
                 <input type="radio" name="jornada" [value]="j.id" [attr.disabled]="j.plazas_libres ? null : ''" [(ngModel)]="elegida">
-                <span><b>{{ dia(j.fecha) | date: "EEE d 'de' MMMM" }}</b><small>{{ j.tipo | tipoJornada }}, {{ j.plazas_libres === 0 ? 'completa' : j.plazas_libres === 1 ? 'queda una plaza' : 'quedan ' + j.plazas_libres + ' plazas' }}</small></span>
+                <span><b>{{ dia(j.fecha) | date: "EEE d 'de' MMMM" }}</b><small>{{ j.tipo | tipoJornada }}, {{ j.plazas_libres === 0 ? 'completa' : j.plazas_libres === 1 ? 'queda una plaza' : 'quedan ' + j.plazas_libres + ' plazas' }}</small>@if (j.cupo) { <small>{{ j.cupo }}</small> }</span>
                 <strong>{{ j.precio | number: '1.0-2' }} €</strong>
               </label>
             }
