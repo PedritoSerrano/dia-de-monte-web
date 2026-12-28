@@ -8,6 +8,7 @@
     </div>
     <div class="leyenda">
       @for (t of tipos; track t) { <span [class]="t"><i></i>{{ t | tipoJornada }}</span> }
+      <a class="boton claro" routerLink="/calendario/importar"><i class="ph ph-microsoft-excel-logo" aria-hidden="true"></i>Cargar desde Excel</a>
       <button class="boton" type="button" (click)="abrirNueva()"><i class="ph ph-plus" aria-hidden="true"></i>Añadir jornada</button>
     </div>
   </header>
@@ -49,7 +50,7 @@
           </div>
         </div>
       } @empty {
-        <p class="vacio">No hay fincas activas. Activa alguna para programar jornadas.</p>
+        <p class="vacio">No hay fincas activas. Activa alguna para programar jornadas o <a routerLink="/calendario/importar">carga tu temporada desde un Excel</a>.</p>
       }
     </div>
 

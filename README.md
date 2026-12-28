@@ -20,6 +20,7 @@ Web de Fuerza Natural, una plataforma de reservas en fincas cinegéticas. Cualqu
 **Para quien organiza**
 
 - **Calendario:** seis semanas con todas las fincas y sus plazas ocupadas. Se crean, editan y cancelan jornadas.
+- **Carga desde Excel:** sube la hoja que ya usa el organizador, la revisa y publica la temporada entera. El archivo se lee en el navegador.
 - **Reservas:** aceptar o rechazar, apuntar las que llegan por teléfono y anotar lo cobrado.
 - **Asistentes:** DNI, licencia y seguro de cada persona, sorteo de puestos, impresión y descarga para Excel.
 - **Fincas:** datos, fotos, punto en el mapa, señal, plazo de cancelación y forma de pago.

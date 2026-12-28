@@ -1,0 +1,32 @@
+.volver { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; margin-bottom: 8px; color: var(--tinta-2); text-decoration: none; }
+.volver:hover { color: var(--tinta); }
+.mandos { display: flex; flex-wrap: wrap; gap: 10px; }
+.entradas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 32px 56px; max-width: 1080px; }
+.entradas h2 { margin-bottom: 14px; }
+.soltar { position: relative; display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 250px; padding: 24px; border: 1px dashed #8f9597; border-radius: 14px; text-align: center; cursor: pointer; }
+.soltar:hover { background: var(--suave); }
+.soltar:focus-within { outline: 2px solid var(--tinta); outline-offset: 2px; }
+.soltar i { font-size: 38px; }
+.soltar strong { font-weight: 600; }
+.soltar input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
+.ayuda { max-width: 46em; margin-top: 30px; }
+.nota { max-width: 60em; margin-bottom: 12px; }
+
+.huecos { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 18px 0; padding: 12px 16px; border-radius: 10px; background: var(--suave); }
+.huecos label { display: flex; align-items: center; gap: 8px; }
+.huecos input { width: 96px; }
+.huecos input, td input, td select { min-height: 42px; padding: 6px 10px; border: 1px solid var(--borde); border-radius: 8px; background: #fff; }
+td input, td select { width: 100%; }
+.huecos input:focus, td :is(input, select):focus { outline: 2px solid var(--tinta); outline-offset: -1px; }
+.tabla { margin-top: 20px; }
+table { min-width: 1240px; }
+td { padding: 9px 10px 9px 0; vertical-align: top; }
+.ancha { width: 22%; max-width: 0; }
+.ancha small { margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.media { width: 15%; }
+.corta { width: 98px; }
+td select { min-width: 122px; }
+.resultado { width: 190px; padding-top: 18px; font-size: 15px; line-height: 1.35; }
+.fallo { display: block; color: var(--rojo); }
+.fuera, .fuera :is(input, select) { color: var(--tinta-2); }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

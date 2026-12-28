@@ -34,6 +34,7 @@ export const routes: Routes = [
       { path: 'gestion-fincas', title: 'Fincas | Fuerza Natural', loadComponent: () => import('./pages/gestion/gestion-fincas/gestion-fincas').then((m) => m.GestionFincas) },
       { path: 'reservas', title: 'Reservas | Fuerza Natural', loadComponent: () => import('./pages/reservas/reserva/reserva').then((m) => m.ReservaComponent) },
       { path: 'calendario', title: 'Calendario | Fuerza Natural', loadComponent: () => import('./pages/calendario/calendario').then((m) => m.Calendario) },
+      { path: 'calendario/importar', title: 'Cargar la temporada | Fuerza Natural', loadComponent: () => import('./pages/importar/importar').then((m) => m.Importar) },
       { path: 'jornadas/:id/asistentes', title: 'Asistentes | Fuerza Natural', loadComponent: () => import('./pages/asistentes/asistentes').then((m) => m.Asistentes) },
       { path: 'usuarios', title: 'Usuarios | Fuerza Natural', canActivate: [adminGuard], loadComponent: () => import('./pages/users/users-page/users-page').then((m) => m.UsersPage) },
     ],

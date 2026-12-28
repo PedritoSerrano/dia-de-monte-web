@@ -1,7 +1,8 @@
 import { DatePipe, DecimalPipe, TitleCasePipe } from '@angular/common';
-import { Component, ElementRef, Injector, OnInit, afterNextRender, inject, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, Injector, OnInit, afterNextRender, inject, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { Evento, Ficha } from '../../models/evento';
 import { Finca } from '../../models/finca';
@@ -50,6 +51,7 @@ export class Calendario implements OnInit {
   private avisos = inject(Avisos);
   private nombreTipo = inject(TipoJornadaPipe);
   private injector = inject(Injector);
+  private destroyRef = inject(DestroyRef);
   private plan = viewChild<ElementRef<HTMLElement>>('plan');
   protected respuesta = inject(RespuestaReservas);
 
@@ -58,7 +60,9 @@ export class Calendario implements OnInit {
   readonly hoy = new Date();
   readonly claveHoy = claveDia(this.hoy);
 
-  inicio = lunes(this.hoy);
+  // Al llegar de cargar la temporada se abre donde empieza.
+  private desde = inject(ActivatedRoute).snapshot.queryParamMap.get('desde');
+  inicio = lunes(this.desde ? leerDia(this.desde) : this.hoy);
   semanas: Date[] = [];
   columnaHoy = 0;
   filas: Fila[] = [];
@@ -85,7 +89,7 @@ export class Calendario implements OnInit {
       fincas: this.fincaService.getAll(),
       eventos: this.eventoService.getAll(),
       reservas: this.reservaService.getAll(),
-    }).subscribe({
+    }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: ({ fincas, eventos, reservas }) => {
         this.fincas = fincas;
         this.eventos = eventos.sort((a, b) => a.fecha_inicio.localeCompare(b.fecha_inicio));

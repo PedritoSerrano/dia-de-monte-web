@@ -7,6 +7,7 @@ import { EventoService } from '../../services/evento.services';
 import { Avisos } from '../../shared/avisos/avisos.service';
 import { Ventana } from '../../shared/ventana/ventana';
 import { FilaAsistente, csvDeAsistentes, filasDeAsistentes } from '../../utils/asistentes';
+import { descargarTexto } from '../../utils/descargar';
 import { mensajeDeError } from '../../utils/errores';
 import { TipoJornadaPipe } from '../../utils/tipo-jornada';
 
@@ -92,12 +93,7 @@ export class Asistentes implements OnInit {
   }
 
   descargar(): void {
-    const url = URL.createObjectURL(new Blob([csvDeAsistentes(this.filas)], { type: 'text/csv;charset=utf-8' }));
-    const enlace = document.createElement('a');
-    enlace.href = url;
-    enlace.download = `asistentes-${this.lista!.evento.fecha_inicio.slice(0, 10)}.csv`;
-    enlace.click();
-    URL.revokeObjectURL(url);
+    descargarTexto(`asistentes-${this.lista!.evento.fecha_inicio.slice(0, 10)}.csv`, csvDeAsistentes(this.filas));
   }
 
   private poner(lista: ListaAsistentes): void {

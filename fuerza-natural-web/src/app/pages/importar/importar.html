@@ -1,0 +1,96 @@
+<div class="pagina">
+  <a class="volver" routerLink="/calendario"><i class="ph ph-caret-left" aria-hidden="true"></i>Calendario</a>
+  <header class="cabecera">
+    <div>
+      <h1>Cargar la temporada</h1>
+      <p class="suave" aria-live="polite">{{ !filas.length ? 'Trae todas tus jornadas de una vez. Nada se publica hasta que lo revises.' : revisando ? 'Revisando la lista...' : resumen }}</p>
+    </div>
+    @if (filas.length) {
+      <div class="mandos">
+        <button class="boton claro" type="button" (click)="empezar()">Empezar de nuevo</button>
+        <button class="boton" type="button" [disabled]="publicando || revisando || !listas.length" (click)="publicar()">
+          {{ publicando ? 'Publicando...' : !listas.length ? 'Publicar' : listas.length === 1 ? 'Publicar una jornada' : 'Publicar ' + listas.length + ' jornadas' }}
+        </button>
+      </div>
+    }
+  </header>
+
+  @if (error) { <div class="aviso" role="alert">{{ error }}</div> }
+
+  @if (!filas.length) {
+    <div class="entradas">
+      <section>
+        <h2>Sube tu Excel</h2>
+        <label class="soltar" (dragover)="$event.preventDefault()" (drop)="soltar($event)">
+          <i class="ph ph-microsoft-excel-logo" aria-hidden="true"></i>
+          <strong>{{ leyendo ? 'Leyendo...' : 'Elige el archivo o arrástralo aquí' }}</strong>
+          <span class="suave pequeno">.xlsx o .csv</span>
+          <input #archivo type="file" accept=".xlsx,.csv" [disabled]="leyendo" (change)="elegirArchivo(archivo)">
+        </label>
+      </section>
+      <section>
+        <h2>O copia y pega</h2>
+        <form class="formulario" (ngSubmit)="leerPegado()">
+          <label class="campo">Celdas de tu Excel, con los títulos
+            <textarea name="pegado" rows="6" required [(ngModel)]="pegado"></textarea>
+          </label>
+          <div><button class="boton claro" type="submit" [disabled]="!pegado.trim()">Leer lo pegado</button></div>
+        </form>
+      </section>
+    </div>
+    <p class="ayuda">
+      Sirve la hoja que ya usas: solo necesita una fila con los títulos y las columnas de fecha y finca. También leemos provincia, precio, puestos, especies, cupo, terreno, garantía, qué incluye, resultados y observaciones.
+      <button class="enlace" type="button" (click)="descargarPlantilla()">Descargar una plantilla vacía</button>
+    </p>
+  } @else {
+    @if (fincasNuevas.length) {
+      <p class="nota">{{ fincasNuevas.length === 1 ? 'Daremos de alta una finca nueva' : 'Daremos de alta ' + fincasNuevas.length + ' fincas nuevas' }}: {{ fincasNuevas.join(', ') }}. Después podrás ponerles foto y situarlas en el mapa desde Fincas.</p>
+    }
+    @if (sinUsar.length) { <p class="nota suave">No hemos usado estas columnas: {{ sinUsar.join(', ') }}.</p> }
+
+    @if (faltanPrecios || faltanPlazas) {
+      <form class="huecos" (ngSubmit)="rellenar()">
+        <span>Rellenar donde falte:</span>
+        @if (faltanPrecios) { <label>Precio (€)<input name="huecoPrecio" type="number" min="0" step="0.01" [(ngModel)]="huecoPrecio"></label> }
+        @if (faltanPlazas) { <label>Puestos<input name="huecoPlazas" type="number" min="1" max="500" [(ngModel)]="huecoPlazas"></label> }
+        <button class="boton claro mini" type="submit" [disabled]="huecoPrecio === null && huecoPlazas === null">Rellenar</button>
+      </form>
+    }
+
+    <div class="tabla">
+      <table>
+        <thead><tr><th>Fecha</th><th>Finca</th><th>Provincia</th><th>Tipo</th><th>Precio</th><th>Puestos</th><th>Cupo</th><th>Estado</th><th><span class="oculto">Quitar</span></th></tr></thead>
+        <tbody>
+          @for (f of filas; track f; let i = $index) {
+            <tr [class.fuera]="f.revision?.estado === 'repetida' || f.revision?.estado === 'pasada'">
+              <td><input type="date" [name]="'fecha' + i" [attr.aria-label]="'Fecha, fila ' + (i + 1)" [(ngModel)]="f.fecha" (ngModelChange)="cambiar()"></td>
+              <td class="ancha">
+                <input [name]="'finca' + i" maxlength="255" [attr.aria-label]="'Finca, fila ' + (i + 1)" [(ngModel)]="f.finca" (ngModelChange)="cambiar()">
+                @if (resto(f); as texto) { <small [title]="texto">{{ texto }}</small> }
+              </td>
+              <td class="media"><input [name]="'ubicacion' + i" maxlength="255" [attr.aria-label]="'Provincia, fila ' + (i + 1)" [(ngModel)]="f.ubicacion" (ngModelChange)="cambiar()"></td>
+              <td>
+                <select [name]="'tipo' + i" [attr.aria-label]="'Tipo, fila ' + (i + 1)" [(ngModel)]="f.tipo" (ngModelChange)="cambiar()">
+                  <option value="" disabled>Elige</option>
+                  @for (t of tipos; track t) { <option [value]="t">{{ t | tipoJornada }}</option> }
+                </select>
+              </td>
+              <td class="corta"><input type="number" min="0" step="0.01" [name]="'precio' + i" [attr.aria-label]="'Precio, fila ' + (i + 1)" [(ngModel)]="f.precio" (ngModelChange)="cambiar()"></td>
+              <td class="corta"><input type="number" min="1" max="500" [name]="'plazas' + i" [attr.aria-label]="'Puestos, fila ' + (i + 1)" [(ngModel)]="f.plazas_max" (ngModelChange)="cambiar()"></td>
+              <td class="media"><input [name]="'cupo' + i" maxlength="200" [attr.aria-label]="'Cupo, fila ' + (i + 1)" [(ngModel)]="f.cupo" (ngModelChange)="cambiar()"></td>
+              <td class="resultado">
+                @switch (f.revision?.estado) {
+                  @case ('lista') { <span class="estado activa">{{ f.revision!.finca_nueva ? 'Lista, finca nueva' : 'Lista' }}</span> }
+                  @case ('repetida') { Repetida: está en tu calendario o más arriba }
+                  @case ('pasada') { Ya ha pasado }
+                  @case ('error') { @for (e of f.revision!.errores; track e) { <span class="fallo">{{ e }}</span> } }
+                }
+              </td>
+              <td><button class="icono" type="button" [attr.aria-label]="'Quitar ' + f.finca" (click)="quitar(f)"><i class="ph ph-x" aria-hidden="true"></i></button></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

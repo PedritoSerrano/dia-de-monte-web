@@ -5,6 +5,14 @@ import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { Evento } from '../models/evento';
 import { ListaAsistentes } from '../models/reserva';
+import { FilaTemporada } from '../utils/temporada';
+
+/** Qué pasaría con una fila de la temporada al publicarla. */
+export interface Revision {
+  estado: 'lista' | 'repetida' | 'pasada' | 'error';
+  finca_nueva: boolean;
+  errores: string[];
+}
 
 
 @Injectable({
@@ -46,6 +54,16 @@ export class EventoService {
 
   sortear(id: string, puestos: string[]): Observable<ListaAsistentes> {
     return this.http.post<ListaAsistentes>(`${this.apiUrl}/${id}/sorteo`, { puestos });
+  }
+
+  /** Comprueba la lista sin guardar nada. Devuelve una revisión por fila, en el mismo orden. */
+  revisarTemporada(jornadas: FilaTemporada[]): Observable<Revision[]> {
+    return this.http.post<{ filas: Revision[] }>(`${this.apiUrl}/importar`, { jornadas, comprobar: true }).pipe(map((r) => r.filas));
+  }
+
+  /** O se publican todas o ninguna. */
+  publicarTemporada(jornadas: FilaTemporada[]): Observable<{ publicadas: number }> {
+    return this.http.post<{ publicadas: number }>(`${this.apiUrl}/importar`, { jornadas });
   }
 
   delete(id: number): Observable<void> {
