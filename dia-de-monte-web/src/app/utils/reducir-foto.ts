@@ -1,4 +1,4 @@
-const LADO = 1600;
+const LADO = 1280;
 
 /**
  * Las fotos del móvil pesan varios megas: tardan en verse y WhatsApp no las enseña al compartir el enlace.

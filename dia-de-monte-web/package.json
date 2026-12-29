@@ -1,11 +1,11 @@
 {
-  "name": "fuerza-natural-web",
+  "name": "dia-de-monte-web",
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
-    "servir": "node dist/fuerza-natural-web/server/server.mjs",
+    "servir": "node dist/dia-de-monte-web/server/server.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "test:ci": "ng test --watch=false --browsers=ChromeHeadless"
@@ -34,6 +34,7 @@
     "@angular/ssr": "^21.2.34",
     "@fontsource-variable/instrument-sans": "^6.0.0",
     "@phosphor-icons/web": "^2.1.2",
+    "compression": "^1.8.2",
     "express": "^5.3.0",
     "fflate": "^0.8.4",
     "leaflet": "^1.9.4",
@@ -45,6 +46,7 @@
     "@angular/build": "^21.2.34",
     "@angular/cli": "^21.2.34",
     "@angular/compiler-cli": "^21.2.28",
+    "@types/compression": "^1.8.1",
     "@types/express": "^5.0.6",
     "@types/jasmine": "~5.1.0",
     "@types/leaflet": "^1.9.23",

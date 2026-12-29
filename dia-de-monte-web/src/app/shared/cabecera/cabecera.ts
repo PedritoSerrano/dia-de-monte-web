@@ -70,6 +70,8 @@ export class CabeceraPorRuta extends TitleStrategy {
 
   override updateTitle(estado: RouterStateSnapshot): void {
     const titulo = (this.buildTitle(estado) ?? 'Día de Monte').replace(' | Día de Monte', '');
-    this.cabecera.poner({ titulo, descripcion: DESCRIPCION, ruta: estado.url.split(/[?#]/)[0] });
+    let ruta = estado.root;
+    while (ruta.firstChild) ruta = ruta.firstChild;
+    this.cabecera.poner({ titulo, descripcion: ruta.data['descripcion'] ?? DESCRIPCION, ruta: estado.url.split(/[?#]/)[0] });
   }
 }

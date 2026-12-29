@@ -13,14 +13,14 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: fuerza-natural-web
+        working-directory: dia-de-monte-web
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: fuerza-natural-web/package-lock.json
+          cache-dependency-path: dia-de-monte-web/package-lock.json
       - run: npm ci
       # Solo lo que llega al navegador; las herramientas de desarrollo no se publican.
       - run: npm audit --omit=dev
@@ -32,7 +32,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: docker build --build-arg API_URL=http://localhost:9/api -t web fuerza-natural-web
+      - run: docker build --build-arg API_URL=http://localhost:9/api -t web dia-de-monte-web
       - run: docker run -d --name web -p 4000:4000 web
       # Las páginas públicas deben salir escritas del servidor, también si la API no contesta.
       - run: |

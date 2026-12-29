@@ -1,4 +1,4 @@
-<section class="acceso">
+<main class="acceso">
   <a class="nombre" routerLink="/"><span class="marca" aria-hidden="true"></span><span class="solo-lector">Día de Monte</span></a>
 
   <div class="caja">
@@ -25,6 +25,8 @@
             <label class="campo">Nombre<input name="nombre" required autocomplete="given-name" [(ngModel)]="nombre"></label>
             <label class="campo">Apellidos<input name="apellidos" required autocomplete="family-name" [(ngModel)]="apellidos"></label>
           </div>
+          <!-- No la ve nadie: si llega escrita, la ha rellenado un programa. -->
+          <div hidden><label>No rellenar<input name="no_rellenar" tabindex="-1" autocomplete="off" [(ngModel)]="trampa"></label></div>
           <label class="campo">Teléfono<input name="telefono" type="tel" required maxlength="20" autocomplete="tel" [(ngModel)]="telefono"></label>
         }
 
@@ -59,5 +61,5 @@
   </div>
 
   <a class="suave pequeno" routerLink="/creditos">Foto de Diego Delso (CC BY-SA). Autores de las fotos</a>
-</section>
+</main>
 <div class="foto"></div>

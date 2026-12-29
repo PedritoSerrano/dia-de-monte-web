@@ -19,8 +19,8 @@ export const routes: Routes = [
       { path: 'organizador/:id', title: 'Organizador | Día de Monte', loadComponent: () => import('./pages/organizador/organizador').then((m) => m.PaginaOrganizador) },
       { path: 'mis-reservas', title: 'Mis reservas | Día de Monte', canActivate: [sesionGuard], loadComponent: () => import('./pages/mis-reservas/mis-reservas').then((m) => m.MisReservas) },
       { path: 'cuenta', title: 'Tu cuenta | Día de Monte', canActivate: [sesionGuard], loadComponent: () => import('./pages/cuenta/cuenta').then((m) => m.Cuenta) },
-      { path: 'privacidad', title: 'Privacidad | Día de Monte', data: { privacidad: true }, loadComponent: () => import('./pages/legal/legal').then((m) => m.Legal) },
-      { path: 'condiciones', title: 'Condiciones | Día de Monte', data: { privacidad: false }, loadComponent: () => import('./pages/legal/legal').then((m) => m.Legal) },
+      { path: 'privacidad', title: 'Privacidad | Día de Monte', data: { privacidad: true, descripcion: 'Qué datos guarda Día de Monte, quién los ve, cuándo se borran y cómo pedir que se borren antes.' }, loadComponent: () => import('./pages/legal/legal').then((m) => m.Legal) },
+      { path: 'condiciones', title: 'Condiciones | Día de Monte', data: { privacidad: false, descripcion: 'Cómo funcionan las reservas, los pagos a la finca y las cancelaciones en Día de Monte.' }, loadComponent: () => import('./pages/legal/legal').then((m) => m.Legal) },
     ],
   },
 
@@ -41,5 +41,9 @@ export const routes: Routes = [
   },
   { path: 'insertar/:id', title: 'Jornadas | Día de Monte', loadComponent: () => import('./pages/insertar/insertar').then((m) => m.Insertar) },
   { path: 'creditos', title: 'Autores de las fotos | Día de Monte', loadComponent: () => import('./pages/creditos/creditos').then((m) => m.Creditos) },
-  { path: '**', redirectTo: '' },
+  {
+    path: '**',
+    loadComponent: () => import('./layouts/publico/publico').then((m) => m.Publico),
+    children: [{ path: '**', title: 'Página no encontrada | Día de Monte', loadComponent: () => import('./pages/no-encontrada/no-encontrada').then((m) => m.NoEncontrada) }],
+  },
 ];

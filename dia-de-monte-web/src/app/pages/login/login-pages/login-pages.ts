@@ -31,6 +31,7 @@ export class LoginPages {
   email = this.ruta.queryParamMap.get('email') ?? '';
   clave = '';
   acepta = false;
+  trampa = '';
   verClave = false;
   loading = false;
   error: string | null = null;
@@ -73,7 +74,7 @@ export class LoginPages {
       case 'nueva': return this.auth.cambiarClave({ token: this.ruta.paramMap.get('token')!, email: this.email, ...claves });
       case 'registro': return this.auth.registrar({
         name: this.nombre.trim(), apellidos: this.apellidos.trim(), telefono: this.telefono.trim(), email: this.email.trim().toLowerCase(),
-        role: this.papel, nombre_comercial: this.papel === 'propietario' ? this.comercial.trim() : '', acepta_condiciones: this.acepta, ...claves,
+        role: this.papel, nombre_comercial: this.papel === 'propietario' ? this.comercial.trim() : '', acepta_condiciones: this.acepta, no_rellenar: this.trampa, ...claves,
       });
     }
   }

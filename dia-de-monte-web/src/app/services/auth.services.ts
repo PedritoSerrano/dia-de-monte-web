@@ -15,6 +15,7 @@ export interface Registro {
   role: 'cazador' | 'propietario';
   nombre_comercial: string;
   acepta_condiciones: boolean;
+  no_rellenar: string;
 }
 
 interface Sesion {

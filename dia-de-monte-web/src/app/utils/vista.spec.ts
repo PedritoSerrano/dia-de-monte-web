@@ -43,12 +43,12 @@ describe('lo que enseña un enlace', () => {
   });
 });
 
-it('reduce las fotos grandes a 1600 píxeles', async () => {
+it('reduce las fotos grandes a 1280 píxeles', async () => {
   const lienzo = Object.assign(document.createElement('canvas'), { width: 4000, height: 3000 });
   const png = await new Promise<Blob>((r) => lienzo.toBlob((b) => r(b!)));
   const foto = await reducirFoto(new File([png], 'IMG_1.PNG', { type: 'image/png' }));
   const mapa = await createImageBitmap(foto);
-  expect([foto.name, foto.type, mapa.width, mapa.height]).toEqual(['IMG_1.jpg', 'image/jpeg', 1600, 1200]);
+  expect([foto.name, foto.type, mapa.width, mapa.height]).toEqual(['IMG_1.jpg', 'image/jpeg', 1280, 960]);
 
   const rota = new File(['x'], 'rota.jpg');
   expect(await reducirFoto(rota)).toBe(rota);

@@ -11,7 +11,7 @@ FROM node:22-slim
 # «Hoy» es el día de España, no el del servidor.
 ENV NODE_ENV=production TZ=Europe/Madrid
 WORKDIR /web
-COPY --from=compilar /web/dist/fuerza-natural-web ./
+COPY --from=compilar /web/dist/dia-de-monte-web ./
 USER node
 EXPOSE 4000
 CMD ["node", "server/server.mjs"]

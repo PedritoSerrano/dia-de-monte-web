@@ -302,7 +302,7 @@ Para desarrollo, puedes crear datos de prueba:
 
 ### Usuario Admin:
 ```
-Email: admin@fuerzanatural.com
+Email: admin@example.com
 Password: Admin123!
 ```
 

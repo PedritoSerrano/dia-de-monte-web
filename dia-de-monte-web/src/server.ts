@@ -1,4 +1,5 @@
 import { AngularNodeAppEngine, createNodeRequestHandler, isMainModule, writeResponseToNodeResponse } from '@angular/ssr/node';
+import compression from 'compression';
 import express from 'express';
 import { join } from 'node:path';
 import { environment } from './environments/environment';
@@ -11,6 +12,15 @@ const demo = process.env['DEMO'] === 'true';
 
 app.disable('x-powered-by');
 app.use((req, res, next) => {
+  // El proveedor recibe la conexión cifrada y dice en esta cabecera cómo llegó. En local no existe.
+  if (URL_WEB.startsWith('https:')) {
+    if (req.headers['x-forwarded-proto'] === 'http') {
+      res.redirect(308, URL_WEB + req.originalUrl);
+      return;
+    }
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000');
+  }
+  res.setHeader('X-Content-Type-Options', 'nosniff');
   // El calendario para otras webs es lo único que se puede meter en un <iframe>: repite la página del organizador,
   // así que tampoco va a Google. En el resto, nadie debe poder poner nuestros botones debajo de los suyos.
   const insertable = req.path.startsWith('/insertar/');
@@ -18,6 +28,8 @@ app.use((req, res, next) => {
   if (demo || insertable) res.setHeader('X-Robots-Tag', 'noindex');
   next();
 });
+
+app.use(compression());
 
 app.get('/robots.txt', (_, res) => {
   res.type('text/plain').send(`User-agent: *\nAllow: /\n\nSitemap: ${URL_WEB}/sitemap.xml\n`);

@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "fuerza-natural-web": {
+    "dia-de-monte-web": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -72,10 +72,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "fuerza-natural-web:build:production"
+              "buildTarget": "dia-de-monte-web:build:production"
             },
             "development": {
-              "buildTarget": "fuerza-natural-web:build:development"
+              "buildTarget": "dia-de-monte-web:build:development"
             }
           },
           "defaultConfiguration": "development"

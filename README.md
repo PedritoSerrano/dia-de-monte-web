@@ -41,7 +41,7 @@ Necesitas Node 22 y la [API en marcha](https://github.com/PedritoSerrano/dia-de-
 
 ```bash
 git clone https://github.com/PedritoSerrano/dia-de-monte-web.git
-cd dia-de-monte-web/fuerza-natural-web
+cd dia-de-monte-web/dia-de-monte-web
 npm install
 npm start
 ```
@@ -80,8 +80,8 @@ src/app/
 Las páginas públicas (portada, fincas y organizadores) se generan en el servidor, para que WhatsApp enseñe la foto, la fecha y el precio al pegar un enlace y para que Google las encuentre. El panel se pinta en el navegador. Por eso hace falta un servidor con Node: no basta con un alojamiento de archivos.
 
 ```bash
-docker build --build-arg API_URL=https://mi-api.example.com/api -t fuerza-natural-web fuerza-natural-web
-docker run -p 4000:4000 -e URL_WEB=http://localhost:4000 fuerza-natural-web
+docker build --build-arg API_URL=https://mi-api.example.com/api -t dia-de-monte-web dia-de-monte-web
+docker run -p 4000:4000 -e URL_WEB=http://localhost:4000 dia-de-monte-web
 ```
 
 | Variable | Para qué |
