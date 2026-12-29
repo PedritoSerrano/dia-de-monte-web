@@ -14,7 +14,7 @@ Web de Fuerza Natural, una plataforma de reservas en fincas cinegéticas. Cualqu
 **Para quien reserva**
 
 - Buscador de jornadas con plazas, por lugar, tipo, fecha y número de personas, con mapa y sin necesidad de cuenta.
-- Página de cada finca y de cada organizador, para compartirlas.
+- Página de cada finca y de cada organizador, para compartirlas. Al pegar el enlace en WhatsApp se ven la foto, la fecha, el precio y el cupo.
 - Reservas propias: datos de los asistentes, cómo pagar, puesto que ha tocado y cancelación con su plazo.
 
 **Para quien organiza**
@@ -50,9 +50,10 @@ Abre `http://localhost:4200` y entra con cualquiera de las cuentas de ejemplo de
 
 | Comando | Qué hace |
 | --- | --- |
-| `npm start` | Servidor de desarrollo |
+| `npm start` | Servidor de desarrollo. Pinta todo en el navegador |
 | `npm run test:ci` | Tests en Chrome sin ventana |
 | `npm run build` | Compilación de producción en `dist/` |
+| `npm run servir` | Sirve esa compilación en el puerto 4000, con las páginas públicas generadas en el servidor |
 
 La dirección de la API se fija al compilar:
 
@@ -72,11 +73,22 @@ src/app/
   pages/          una carpeta por pantalla
 ```
 
-## Publicar en GitHub Pages
+## Publicar
 
-1. En **Settings > Pages**, elige **GitHub Actions** como origen.
-2. En **Settings > Secrets and variables > Actions > Variables**, crea `API_URL` con la dirección de la API, terminada en `/api`.
-3. Lanza el flujo **Publicar demo** o sube un cambio a `main`.
+Las páginas públicas (portada, fincas y organizadores) se generan en el servidor, para que WhatsApp enseñe la foto, la fecha y el precio al pegar un enlace y para que Google las encuentre. El panel se pinta en el navegador. Por eso hace falta un servidor con Node: no basta con un alojamiento de archivos.
+
+```bash
+docker build --build-arg API_URL=https://mi-api.example.com/api -t fuerza-natural-web fuerza-natural-web
+docker run -p 4000:4000 -e URL_WEB=http://localhost:4000 fuerza-natural-web
+```
+
+| Variable | Para qué |
+| --- | --- |
+| `API_URL` | Dirección de la API, terminada en `/api`. Se fija al compilar |
+| `URL_WEB` | Dirección pública de la web. En Render no hace falta si usas la suya |
+| `DEMO` | Con `true`, pide a los buscadores que no guarden las fincas de ejemplo |
+
+La demo en Render se crea junto con la API: está explicado en [su README](https://github.com/PedritoSerrano/LaravelAPIPedroSerranoRomero#demo-en-render).
 
 ## Créditos
 

@@ -6,11 +6,13 @@ import { Finca } from '../../../models/finca';
 import { AuthService } from '../../../services/auth.services';
 import { FincaService } from '../../../services/finca.services';
 import { Avisos } from '../../../shared/avisos/avisos.service';
+import { Compartir } from '../../../shared/cabecera/compartir';
 import { Foto } from '../../../shared/foto/foto';
 import { MapaFincas } from '../../../shared/mapa/mapa-fincas';
 import { MapaPunto } from '../../../shared/mapa/mapa-punto';
 import { Ventana } from '../../../shared/ventana/ventana';
 import { mensajeDeError } from '../../../utils/errores';
+import { reducirFoto } from '../../../utils/reducir-foto';
 
 @Component({
   selector: 'app-gestion-fincas',
@@ -21,11 +23,12 @@ import { mensajeDeError } from '../../../utils/errores';
 export class GestionFincas implements OnInit {
   private fincaService = inject(FincaService);
   private avisos = inject(Avisos);
+  private compartir = inject(Compartir);
 
   private auth = inject(AuthService);
 
   /** La dirección que el organizador envía a sus clientes. El administrador no tiene fincas propias. */
-  readonly paginaPublica = this.auth.isAdmin() ? null : new URL(`organizador/${this.auth.getUser()?.id}`, document.baseURI).href;
+  readonly paginaPublica = this.auth.isAdmin() ? null : `/organizador/${this.auth.getUser()?.id}`;
   especies = '';
   servicios = '';
   private fotos: File[] = [];
@@ -105,13 +108,8 @@ export class GestionFincas implements OnInit {
     this.fotos = Array.from((suceso.target as HTMLInputElement).files ?? []);
   }
 
-  async copiarEnlace(): Promise<void> {
-    try {
-      await navigator.clipboard.writeText(this.paginaPublica!);
-      this.avisos.decir('Enlace copiado. Pégalo en WhatsApp o en tu web.');
-    } catch {
-      this.avisos.decir(this.paginaPublica!);
-    }
+  enviarPagina(): void {
+    this.compartir.enlace(this.paginaPublica!, this.auth.getUser()?.nombre_comercial || 'Mis jornadas');
   }
 
   async guardarEdicion(): Promise<void> {
@@ -146,7 +144,7 @@ export class GestionFincas implements OnInit {
       if (finca.id) await firstValueFrom(this.fincaService.update(finca.id, datos));
       // Si después fallan las fotos, volver a guardar edita esta misma finca y no crea otra.
       else finca.id = (await firstValueFrom(this.fincaService.create(datos))).finca.id;
-      if (this.fotos.length) await firstValueFrom(this.fincaService.subirFotos(finca.id!, this.fotos));
+      if (this.fotos.length) await firstValueFrom(this.fincaService.subirFotos(finca.id!, await Promise.all(this.fotos.map(reducirFoto))));
       this.enEdicion = null;
       this.avisos.decir('Finca guardada.');
     } catch (err) {

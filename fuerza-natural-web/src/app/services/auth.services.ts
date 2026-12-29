@@ -1,5 +1,6 @@
+import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { Injectable, PLATFORM_ID, inject } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { Usuario } from '../models/usuario';
@@ -25,6 +26,8 @@ interface Sesion {
 export class AuthService {
   private http = inject(HttpClient);
   private apiUrl = environment.apiUrl;
+  /** En el servidor no hay sesión: las páginas públicas se escriben como las ve quien no ha entrado. */
+  private almacen = isPlatformBrowser(inject(PLATFORM_ID)) ? localStorage : null;
 
   login(email: string, password: string): Observable<Sesion> {
     return this.http.post<Sesion>(`${this.apiUrl}/login`, { email, password }).pipe(tap((s) => this.abrir(s)));
@@ -55,13 +58,17 @@ export class AuthService {
     return this.http.post(`${this.apiUrl}/logout`, {}).pipe(tap(() => this.clearLocalSession()));
   }
 
+  token(): string | null {
+    return this.almacen?.getItem('token') ?? null;
+  }
+
   getUser(): Usuario | null {
-    const user = localStorage.getItem('user');
+    const user = this.almacen?.getItem('user');
     return user ? JSON.parse(user) : null;
   }
 
   isAuthenticated(): boolean {
-    return !!localStorage.getItem('token') && !!this.getUser();
+    return !!this.token() && !!this.getUser();
   }
 
   isAdmin(): boolean {

@@ -12,6 +12,7 @@ import { FincaService } from '../../services/finca.services';
 import { ReservaService } from '../../services/reserva.services';
 import { RespuestaReservas } from '../../services/respuesta-reservas';
 import { Avisos } from '../../shared/avisos/avisos.service';
+import { Compartir } from '../../shared/cabecera/compartir';
 import { Foto } from '../../shared/foto/foto';
 import { FichaJornada } from '../../shared/jornada/ficha-jornada';
 import { Ventana } from '../../shared/ventana/ventana';
@@ -21,6 +22,7 @@ import { mensajeDeError } from '../../utils/errores';
 import { claveDia, diasEntre, leerDia, sumarDias } from '../../utils/fechas';
 import { ClientePipe } from '../../utils/reserva';
 import { TipoJornadaPipe } from '../../utils/tipo-jornada';
+import { rutaJornada } from '../../utils/vista';
 
 interface NuevaJornada extends Ficha {
   id_finca: number | null;
@@ -49,6 +51,7 @@ export class Calendario implements OnInit {
   private eventoService = inject(EventoService);
   private reservaService = inject(ReservaService);
   private avisos = inject(Avisos);
+  private compartir = inject(Compartir);
   private nombreTipo = inject(TipoJornadaPipe);
   private injector = inject(Injector);
   private destroyRef = inject(DestroyRef);
@@ -205,6 +208,10 @@ export class Calendario implements OnInit {
         this.guardando = false;
       },
     });
+  }
+
+  enviarEnlace(e: Evento): void {
+    this.compartir.enlace(rutaJornada(e.id_finca, e.id!), `${this.nombreTipo.transform(e.tipo)} en ${e.finca?.nombre}`);
   }
 
   abrirCambio(evento: Evento): void {

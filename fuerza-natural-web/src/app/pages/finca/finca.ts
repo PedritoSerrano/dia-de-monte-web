@@ -1,7 +1,6 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, OnInit, inject, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { FincaPublica, Jornada, Resena } from '../../models/catalogo';
@@ -9,12 +8,16 @@ import { AuthService } from '../../services/auth.services';
 import { CatalogoService } from '../../services/catalogo.service';
 import { MisReservasService } from '../../services/mis-reservas.service';
 import { Avisos } from '../../shared/avisos/avisos.service';
+import { Cabecera } from '../../shared/cabecera/cabecera';
+import { Compartir } from '../../shared/cabecera/compartir';
+import { SITIO } from '../../shared/cabecera/sitio';
 import { Foto } from '../../shared/foto/foto';
 import { FichaJornada } from '../../shared/jornada/ficha-jornada';
 import { MapaFincas } from '../../shared/mapa/mapa-fincas';
 import { mensajeDeError } from '../../utils/errores';
 import { claveDia, leerDia } from '../../utils/fechas';
 import { TipoJornadaPipe } from '../../utils/tipo-jornada';
+import { rutaJornada, vistaFinca, vistaJornada } from '../../utils/vista';
 
 /** Ficha pública de una finca, con la reserva al lado. Para enviarla hay que entrar; lo elegido no se pierde. */
 @Component({
@@ -30,7 +33,9 @@ export class PaginaFinca implements OnInit {
   private misReservas = inject(MisReservasService);
   private avisos = inject(Avisos);
   private router = inject(Router);
-  private titulo = inject(Title);
+  private cabecera = inject(Cabecera);
+  private compartir = inject(Compartir);
+  private sitio = inject(SITIO);
   private consulta = inject(ActivatedRoute).snapshot.queryParamMap;
 
   readonly hoy = claveDia(new Date());
@@ -62,10 +67,15 @@ export class PaginaFinca implements OnInit {
         this.resenas = resenas;
         this.normas = (finca.normas ?? '').split('\n').filter((n) => n.trim());
         this.otrasFotos = (finca.imagenes ?? []).slice(1, 3);
-        this.titulo.setTitle(`${finca.nombre} | Fuerza Natural`);
         this.elegida = this.jornadaInicial();
+        // Quien envía el enlace de una jornada quiere que se vea esa, no la finca en general.
+        const pedida = this.jornada && String(this.elegida) === this.consulta.get('jornada') ? this.jornada : null;
+        this.cabecera.poner(pedida ? vistaJornada(finca, pedida, this.sitio) : vistaFinca(finca, jornadas, this.sitio));
       },
-      error: (err) => (this.error = err.status === 404 ? 'Esta finca ya no está disponible' : 'No se ha podido cargar la finca'),
+      error: (err) => {
+        this.error = err.status === 404 ? 'Esta finca ya no está disponible' : 'No se ha podido cargar la finca';
+        this.cabecera.fallo(err.status);
+      },
     });
   }
 
@@ -91,6 +101,10 @@ export class PaginaFinca implements OnInit {
     const dias = this.finca?.dias_cancelacion ?? 0;
     if (!this.senal) return 'Puedes cancelar desde Mis reservas.';
     return dias === 0 ? 'Si cancelas, recuperas la señal hasta el mismo día.' : `Si cancelas con ${dias} días o más, recuperas la señal.`;
+  }
+
+  enviarEnlace(): void {
+    this.compartir.enlace(this.jornada ? rutaJornada(this.finca!.id, this.jornada.id) : `/finca/${this.finca!.id}`, this.finca!.nombre);
   }
 
   reservar(): void {

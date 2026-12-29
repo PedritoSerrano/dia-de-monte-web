@@ -64,6 +64,7 @@
           <div class="botones">
             <a class="boton mini" [routerLink]="['/jornadas', e.id, 'asistentes']">Asistentes y puestos</a>
             @if (e.fecha_inicio.slice(0, 10) >= claveHoy) {
+              <button class="boton claro mini" type="button" (click)="enviarEnlace(e)">Compartir</button>
               <button class="boton claro mini" type="button" (click)="abrirCambio(e)">Editar</button>
               <button class="boton peligro mini" type="button" (click)="cancelar(e)">Cancelar jornada</button>
             }

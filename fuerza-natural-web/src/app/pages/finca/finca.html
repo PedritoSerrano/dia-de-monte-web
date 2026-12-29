@@ -11,7 +11,10 @@
 
     <div class="cuerpo">
       <div class="datos">
-        <h1>{{ finca.nombre }}</h1>
+        <div class="titular">
+          <h1>{{ finca.nombre }}</h1>
+          <button class="boton claro mini" type="button" (click)="enviarEnlace()"><i class="ph ph-share-network" aria-hidden="true"></i>Compartir</button>
+        </div>
         <p class="lugar">{{ finca.ubicacion }}. {{ finca.extension | number: '1.0-0' }} hectáreas.
           @if (finca.valoracion_count) { <span>★ {{ finca.valoracion_avg | number: '1.1-1' }} ({{ finca.valoracion_count }} {{ finca.valoracion_count === 1 ? 'reseña' : 'reseñas' }})</span> }
         </p>

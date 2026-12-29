@@ -1,11 +1,12 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, OnInit, inject, input } from '@angular/core';
-import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { Organizador } from '../../models/catalogo';
 import { CatalogoService } from '../../services/catalogo.service';
+import { Cabecera } from '../../shared/cabecera/cabecera';
 import { Foto } from '../../shared/foto/foto';
 import { ListaJornadas } from '../../shared/jornada/lista-jornadas';
+import { vistaOrganizador } from '../../utils/vista';
 
 /** La página que cada organizador envía a sus clientes: solo sus fincas y sus jornadas. */
 @Component({
@@ -15,6 +16,8 @@ import { ListaJornadas } from '../../shared/jornada/lista-jornadas';
     <div class="pagina">
       @if (error) {
         <div class="vacio"><h1>No hemos encontrado a este organizador</h1><p><a routerLink="/">Ver todas las jornadas</a></p></div>
+      } @else if (sinCargar) {
+        <div class="vacio"><h1>No se ha podido cargar la página</h1><p>Vuelve a intentarlo en unos minutos.</p></div>
       } @else if (organizador) {
         <h1>{{ organizador.nombre }}</h1>
         <section>
@@ -54,17 +57,22 @@ import { ListaJornadas } from '../../shared/jornada/lista-jornadas';
 export class PaginaOrganizador implements OnInit {
   readonly id = input.required<string>();
   private catalogo = inject(CatalogoService);
-  private titulo = inject(Title);
+  private cabecera = inject(Cabecera);
   protected organizador: Organizador | null = null;
   protected error = false;
+  protected sinCargar = false;
 
   ngOnInit(): void {
     this.catalogo.organizador(this.id()).subscribe({
       next: (o) => {
         this.organizador = o;
-        this.titulo.setTitle(`${o.nombre} | Fuerza Natural`);
+        this.cabecera.poner(vistaOrganizador(o));
       },
-      error: () => (this.error = true),
+      error: (err) => {
+        this.error = err.status === 404;
+        this.sinCargar = !this.error;
+        this.cabecera.fallo(err.status);
+      },
     });
   }
 }
