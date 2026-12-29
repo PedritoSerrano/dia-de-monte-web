@@ -2,8 +2,8 @@
 
 Web de Día de Monte, una plataforma de reservas en fincas cinegéticas. Cualquiera busca una jornada y reserva plaza; quien organiza gestiona sus fincas, sus jornadas y sus clientes.
 
-- [API](https://github.com/PedritoSerrano/LaravelAPIPedroSerranoRomero) (Laravel), necesaria para que funcione
-- [App móvil](https://github.com/PedritoSerrano/FuerzaNaturalMobile) para clientes y organizadores (Flutter)
+- [API](https://github.com/PedritoSerrano/dia-de-monte-api) (Laravel), necesaria para que funcione
+- [App móvil](https://github.com/PedritoSerrano/dia-de-monte-app) para clientes y organizadores (Flutter)
 
 ![Buscador de jornadas](docs/buscar.jpg)
 
@@ -35,11 +35,11 @@ El dinero va directo del cliente al organizador: la plataforma no cobra, solo ll
 
 ## Puesta en marcha
 
-Necesitas Node 22 y la [API en marcha](https://github.com/PedritoSerrano/LaravelAPIPedroSerranoRomero#instalación) en `http://localhost:8000`.
+Necesitas Node 22 y la [API en marcha](https://github.com/PedritoSerrano/dia-de-monte-api#instalación) en `http://localhost:8000`.
 
 ```bash
-git clone https://github.com/PedritoSerrano/fuerza-natural-web.git
-cd fuerza-natural-web/fuerza-natural-web
+git clone https://github.com/PedritoSerrano/dia-de-monte-web.git
+cd dia-de-monte-web/fuerza-natural-web
 npm install
 npm start
 ```
@@ -88,7 +88,7 @@ docker run -p 4000:4000 -e URL_WEB=http://localhost:4000 fuerza-natural-web
 | `URL_WEB` | Dirección pública de la web. En Render no hace falta si usas la suya |
 | `DEMO` | Con `true`, pide a los buscadores que no guarden las fincas de ejemplo |
 
-La demo en Render se crea junto con la API: está explicado en [su README](https://github.com/PedritoSerrano/LaravelAPIPedroSerranoRomero#demo-en-render).
+La demo en Render se crea junto con la API: está explicado en [su README](https://github.com/PedritoSerrano/dia-de-monte-api#demo-en-render).
 
 ## Créditos
 
