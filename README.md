@@ -15,6 +15,8 @@ Web de Día de Monte, una plataforma de reservas en fincas cinegéticas. Cualqui
 
 - Buscador de jornadas con plazas, por lugar, tipo, fecha y número de personas, con mapa y sin necesidad de cuenta.
 - Página de cada finca y de cada organizador, para compartirlas. Al pegar el enlace en WhatsApp se ven la foto, la fecha, el precio y el cupo.
+- Botón de WhatsApp para preguntar al organizador, si él pone su número. El mensaje ya dice de qué jornada se trata.
+- Calendario para la web del propio organizador: copia un código desde **Fincas > Poner en mi web** y se actualiza solo.
 - Reservas propias: datos de los asistentes, cómo pagar, puesto que ha tocado y cancelación con su plazo.
 
 **Para quien organiza**

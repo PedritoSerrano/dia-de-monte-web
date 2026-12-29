@@ -10,8 +10,12 @@ const angular = new AngularNodeAppEngine({ allowedHosts: [new URL(URL_WEB).hostn
 const demo = process.env['DEMO'] === 'true';
 
 app.disable('x-powered-by');
-app.use((_, res, next) => {
-  if (demo) res.setHeader('X-Robots-Tag', 'noindex');
+app.use((req, res, next) => {
+  // El calendario para otras webs es lo único que se puede meter en un <iframe>: repite la página del organizador,
+  // así que tampoco va a Google. En el resto, nadie debe poder poner nuestros botones debajo de los suyos.
+  const insertable = req.path.startsWith('/insertar/');
+  if (!insertable) res.setHeader('Content-Security-Policy', "frame-ancestors 'self'");
+  if (demo || insertable) res.setHeader('X-Robots-Tag', 'noindex');
   next();
 });
 

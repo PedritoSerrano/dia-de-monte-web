@@ -99,6 +99,7 @@
           <button class="boton" type="submit" [disabled]="guardando || elegida === null">{{ guardando ? 'Enviando...' : auth.isAuthenticated() ? 'Pedir reserva' : 'Entrar y reservar' }}</button>
           <p class="suave pequeno">No pagas nada ahora. La finca confirma la reserva y te dice cómo pagarle. {{ textoCancelacion }}</p>
         }
+        @if (whatsapp; as url) { <a class="boton claro" target="_blank" rel="noopener" [href]="url"><i class="ph ph-whatsapp-logo" aria-hidden="true"></i>Preguntar por WhatsApp</a> }
       </form>
     </div>
   }

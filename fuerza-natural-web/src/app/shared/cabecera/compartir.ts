@@ -15,11 +15,15 @@ export class Compartir {
       await navigator.share({ title, url }).catch(() => undefined);
       return;
     }
+    await this.copiar(url, 'Enlace copiado. Pégalo en WhatsApp o en tu web.');
+  }
+
+  async copiar(texto: string, aviso: string): Promise<void> {
     try {
-      await navigator.clipboard.writeText(url);
-      this.avisos.decir('Enlace copiado. Pégalo en WhatsApp o en tu web.');
+      await navigator.clipboard.writeText(texto);
+      this.avisos.decir(aviso);
     } catch {
-      this.avisos.decir(url);
+      this.avisos.decir(texto);
     }
   }
 }

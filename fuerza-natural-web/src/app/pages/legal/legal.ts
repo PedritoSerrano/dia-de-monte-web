@@ -21,7 +21,7 @@ import { ActivatedRoute } from '@angular/router';
         <h2>Para qué</h2>
         <p>Para tramitar la reserva, que la finca pueda preparar la jornada y avisarte por correo de lo que ocurra con ella. No enviamos publicidad ni vendemos datos.</p>
         <h2>Quién los ve</h2>
-        <p>La finca en la que reservas ve tu nombre, email, teléfono y los datos de los asistentes. Las demás fincas, no. Al confirmar tu reserva, tú ves el teléfono de la finca.</p>
+        <p>La finca en la que reservas ve tu nombre, email, teléfono y los datos de los asistentes. Las demás fincas, no. Al confirmar tu reserva, tú ves el teléfono de la finca. Si organizas jornadas y añades un WhatsApp, ese número lo ve cualquiera.</p>
         <h2>Cuánto tiempo</h2>
         <p>Los datos de los asistentes se borran un año después de la jornada. Los de tu cuenta, cuando la borras: las reservas pasadas quedan en las cuentas de la finca, sin tu nombre.</p>
         <h2>Tus derechos</h2>

@@ -6,7 +6,7 @@ import { vistaFinca, vistaJornada, vistaOrganizador } from './vista';
 
 const finca = {
   id: 3, nombre: 'Peña Escrita', ubicacion: 'Fuencaliente, Ciudad Real', precio_base: 400, especies: ['Venado'],
-  imagenes: ['/storage/a.jpg'], organizador: { id: 7, nombre: 'Los Quejigos' },
+  imagenes: ['/storage/a.jpg'], organizador: { id: 7, nombre: 'Los Quejigos', whatsapp: null },
 } as FincaPublica;
 const jornada = {
   id: 9, tipo: 'monteria', fecha: '2027-01-17', precio: '450.00', plazas_libres: 0, cupo: '2 venados, jabalí libre.', detalles: null,
@@ -25,7 +25,7 @@ describe('lo que enseña un enlace', () => {
   it('de una finca y de un organizador: la próxima fecha', () => {
     expect(vistaFinca(finca, [jornada], '').descripcion).toContain('Próxima jornada: domingo 17 de enero, 450 €');
     expect(vistaFinca(finca, [], '').descripcion).toContain('Desde 400 € por persona');
-    const organizador = { id: 7, nombre: 'Los Quejigos', fincas: [finca], jornadas: [{ ...jornada, finca }] };
+    const organizador = { id: 7, nombre: 'Los Quejigos', whatsapp: null, fincas: [finca], jornadas: [{ ...jornada, finca }] };
     expect(vistaOrganizador(organizador).descripcion).toBe('Una jornada abierta. La próxima, el domingo 17 de enero en Peña Escrita. Reserva directamente con el organizador.');
   });
 

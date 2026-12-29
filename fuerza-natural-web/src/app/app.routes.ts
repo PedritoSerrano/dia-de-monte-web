@@ -39,6 +39,7 @@ export const routes: Routes = [
       { path: 'usuarios', title: 'Usuarios | Día de Monte', canActivate: [adminGuard], loadComponent: () => import('./pages/users/users-page/users-page').then((m) => m.UsersPage) },
     ],
   },
+  { path: 'insertar/:id', title: 'Jornadas | Día de Monte', loadComponent: () => import('./pages/insertar/insertar').then((m) => m.Insertar) },
   { path: 'creditos', title: 'Autores de las fotos | Día de Monte', loadComponent: () => import('./pages/creditos/creditos').then((m) => m.Creditos) },
   { path: '**', redirectTo: '' },
 ];

@@ -18,6 +18,7 @@ import { mensajeDeError } from '../../utils/errores';
 import { claveDia, leerDia } from '../../utils/fechas';
 import { TipoJornadaPipe } from '../../utils/tipo-jornada';
 import { rutaJornada, vistaFinca, vistaJornada } from '../../utils/vista';
+import { enlaceWhatsapp } from '../../utils/whatsapp';
 
 /** Ficha pública de una finca, con la reserva al lado. Para enviarla hay que entrar; lo elegido no se pierde. */
 @Component({
@@ -103,8 +104,19 @@ export class PaginaFinca implements OnInit {
     return dias === 0 ? 'Si cancelas, recuperas la señal hasta el mismo día.' : `Si cancelas con ${dias} días o más, recuperas la señal.`;
   }
 
+  /** El mensaje dice de qué jornada se pregunta, para que el organizador no tenga que averiguarlo. */
+  get whatsapp(): string | null {
+    const f = this.finca!;
+    const sobre = this.jornada ? `esta jornada: ${vistaJornada(f, this.jornada, this.sitio).titulo}` : f.nombre;
+    return f.organizador.whatsapp && enlaceWhatsapp(f.organizador.whatsapp, `Hola, quería preguntarte por ${sobre}.\n${this.sitio}${this.ruta}`);
+  }
+
   enviarEnlace(): void {
-    this.compartir.enlace(this.jornada ? rutaJornada(this.finca!.id, this.jornada.id) : `/finca/${this.finca!.id}`, this.finca!.nombre);
+    this.compartir.enlace(this.ruta, this.finca!.nombre);
+  }
+
+  private get ruta(): string {
+    return this.jornada ? rutaJornada(this.finca!.id, this.jornada.id) : `/finca/${this.finca!.id}`;
   }
 
   reservar(): void {

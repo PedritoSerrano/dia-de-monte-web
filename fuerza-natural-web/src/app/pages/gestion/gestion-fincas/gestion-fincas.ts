@@ -7,6 +7,7 @@ import { AuthService } from '../../../services/auth.services';
 import { FincaService } from '../../../services/finca.services';
 import { Avisos } from '../../../shared/avisos/avisos.service';
 import { Compartir } from '../../../shared/cabecera/compartir';
+import { SITIO } from '../../../shared/cabecera/sitio';
 import { Foto } from '../../../shared/foto/foto';
 import { MapaFincas } from '../../../shared/mapa/mapa-fincas';
 import { MapaPunto } from '../../../shared/mapa/mapa-punto';
@@ -24,11 +25,13 @@ export class GestionFincas implements OnInit {
   private fincaService = inject(FincaService);
   private avisos = inject(Avisos);
   private compartir = inject(Compartir);
+  private sitio = inject(SITIO);
 
   private auth = inject(AuthService);
 
   /** La dirección que el organizador envía a sus clientes. El administrador no tiene fincas propias. */
   readonly paginaPublica = this.auth.isAdmin() ? null : `/organizador/${this.auth.getUser()?.id}`;
+  insertando = false;
   especies = '';
   servicios = '';
   private fotos: File[] = [];
@@ -110,6 +113,19 @@ export class GestionFincas implements OnInit {
 
   enviarPagina(): void {
     this.compartir.enlace(this.paginaPublica!, this.auth.getUser()?.nombre_comercial || 'Mis jornadas');
+  }
+
+  get direccion(): string {
+    return `${this.sitio}/insertar/${this.auth.getUser()?.id}`;
+  }
+
+  get codigo(): string {
+    return `<iframe src="${this.direccion}" title="Calendario de jornadas" loading="lazy" style="width:100%;height:720px;border:0"></iframe>`;
+  }
+
+  copiarCodigo(): void {
+    this.insertando = false;
+    this.compartir.copiar(this.codigo, 'Código copiado. Pégalo en tu web.');
   }
 
   async guardarEdicion(): Promise<void> {

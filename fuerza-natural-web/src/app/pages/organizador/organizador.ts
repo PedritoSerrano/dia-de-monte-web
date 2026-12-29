@@ -7,6 +7,7 @@ import { Cabecera } from '../../shared/cabecera/cabecera';
 import { Foto } from '../../shared/foto/foto';
 import { ListaJornadas } from '../../shared/jornada/lista-jornadas';
 import { vistaOrganizador } from '../../utils/vista';
+import { enlaceWhatsapp } from '../../utils/whatsapp';
 
 /** La página que cada organizador envía a sus clientes: solo sus fincas y sus jornadas. */
 @Component({
@@ -19,7 +20,10 @@ import { vistaOrganizador } from '../../utils/vista';
       } @else if (sinCargar) {
         <div class="vacio"><h1>No se ha podido cargar la página</h1><p>Vuelve a intentarlo en unos minutos.</p></div>
       } @else if (organizador) {
-        <h1>{{ organizador.nombre }}</h1>
+        <div class="titular">
+          <h1>{{ organizador.nombre }}</h1>
+          @if (whatsapp) { <a class="boton claro" target="_blank" rel="noopener" [href]="whatsapp"><i class="ph ph-whatsapp-logo" aria-hidden="true"></i>Escribir por WhatsApp</a> }
+        </div>
         <section>
           <h2>{{ organizador.jornadas.length ? 'Próximas jornadas' : 'Ahora mismo no tiene jornadas abiertas' }}</h2>
           <app-lista-jornadas [jornadas]="organizador.jornadas" />
@@ -44,6 +48,7 @@ import { vistaOrganizador } from '../../utils/vista';
   `,
   styles: `
     .pagina { max-width: 1120px; }
+    .titular { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; }
     h1 { font-size: clamp(32px, 4vw, 48px); }
     section { margin-top: 36px; }
     h2 { margin-bottom: 16px; }
@@ -59,6 +64,7 @@ export class PaginaOrganizador implements OnInit {
   private catalogo = inject(CatalogoService);
   private cabecera = inject(Cabecera);
   protected organizador: Organizador | null = null;
+  protected whatsapp: string | null = null;
   protected error = false;
   protected sinCargar = false;
 
@@ -66,6 +72,7 @@ export class PaginaOrganizador implements OnInit {
     this.catalogo.organizador(this.id()).subscribe({
       next: (o) => {
         this.organizador = o;
+        this.whatsapp = o.whatsapp && enlaceWhatsapp(o.whatsapp, 'Hola, he visto tus jornadas en Día de Monte y quería preguntarte una cosa.');
         this.cabecera.poner(vistaOrganizador(o));
       },
       error: (err) => {

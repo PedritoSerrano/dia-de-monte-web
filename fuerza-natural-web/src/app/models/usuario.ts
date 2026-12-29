@@ -15,4 +15,5 @@ export interface Usuario {
   numero_reservas?: number;
   fincas_count?: number;
   nombre_comercial?: string | null;
+  whatsapp?: string | null;
 }

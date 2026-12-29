@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { Usuario } from '../../models/usuario';
 import { AuthService } from '../../services/auth.services';
 import { Avisos } from '../../shared/avisos/avisos.service';
 import { Ventana } from '../../shared/ventana/ventana';
@@ -30,6 +31,12 @@ import { mensajeDeError } from '../../utils/errores';
           <input name="telefono" type="tel" maxlength="20" autocomplete="tel" [(ngModel)]="telefono">
           <span class="suave pequeno normal">{{ organizador ? 'Lo verá el cliente cuando aceptes su reserva.' : 'Lo verá la finca en la que reserves.' }}</span>
         </label>
+        @if (organizador) {
+          <label class="campo">WhatsApp (opcional)
+            <input name="whatsapp" type="tel" maxlength="30" autocomplete="off" [(ngModel)]="whatsapp">
+            <span class="suave pequeno normal">Tus fincas tendrán un botón para escribirte. Este número lo puede ver cualquiera: déjalo en blanco si no quieres.</span>
+          </label>
+        }
         <button class="boton" type="submit" [disabled]="guardando">{{ guardando ? 'Guardando...' : 'Guardar cambios' }}</button>
       </form>
 
@@ -76,6 +83,7 @@ export class Cuenta {
   protected nombre = this.usuario?.name ?? '';
   protected apellidos = this.usuario?.apellidos ?? '';
   protected telefono = this.usuario?.telefono ?? '';
+  protected whatsapp = this.numero(this.usuario);
   protected clave = '';
   protected borrando = false;
   protected guardando = false;
@@ -91,10 +99,11 @@ export class Cuenta {
     this.error = null;
     this.auth.guardarPerfil({
       nombre: this.nombre.trim(), apellidos: this.apellidos.trim(), telefono: this.telefono.trim(),
-      ...(this.organizador && { nombre_comercial: this.comercial.trim() }),
+      ...(this.organizador && { nombre_comercial: this.comercial.trim(), whatsapp: this.whatsapp.trim() }),
     }).subscribe({
-      next: () => {
+      next: (usuario) => {
         this.guardando = false;
+        this.whatsapp = this.numero(usuario);
         this.avisos.decir('Datos guardados.');
       },
       error: (err) => {
@@ -102,6 +111,10 @@ export class Cuenta {
         this.error = mensajeDeError(err, 'No se han podido guardar los cambios.');
       },
     });
+  }
+
+  private numero(usuario: Usuario | null): string {
+    return usuario?.whatsapp ? `+${usuario.whatsapp}` : '';
   }
 
   protected borrar(): void {

@@ -16,12 +16,14 @@ export interface Jornada extends Ficha {
 
 export interface FincaPublica extends Finca {
   id: number;
-  organizador: { id: number; nombre: string };
+  organizador: { id: number; nombre: string; whatsapp: string | null };
 }
 
 export interface Organizador {
   id: number;
   nombre: string;
+  /** Con prefijo y sin «+». Vacío si no quiere que le escriban. */
+  whatsapp: string | null;
   fincas: (Pick<Finca, 'nombre' | 'ubicacion' | 'imagenes' | 'precio_base' | 'especies'> & { id: number })[];
   jornadas: Jornada[];
 }

@@ -45,3 +45,4 @@ li small { display: block; font-size: 14px; color: var(--tinta-2); }
 .mandos { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 h3 { margin-top: 8px; padding-top: 20px; border-top: 1px solid var(--linea); }
 input[type='file'] { padding: 11px 14px; font-size: 15px; }
+.codigo { font: 14px/1.5 ui-monospace, Consolas, monospace !important; overflow-wrap: anywhere; }

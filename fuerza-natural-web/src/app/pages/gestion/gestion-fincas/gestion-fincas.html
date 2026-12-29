@@ -7,6 +7,7 @@
     <div class="mandos">
       @if (paginaPublica) {
         <button class="boton claro" type="button" (click)="enviarPagina()"><i class="ph ph-share-network" aria-hidden="true"></i>Compartir mi página</button>
+        <button class="boton claro" type="button" (click)="insertando = true">Poner en mi web</button>
         <button class="boton" type="button" (click)="abrirNueva()"><i class="ph ph-plus" aria-hidden="true"></i>Añadir finca</button>
       }
     <div class="vistas" role="group" aria-label="Cómo ver las fincas">
@@ -168,5 +169,23 @@
         <button class="boton" type="submit" [disabled]="guardando">{{ guardando ? 'Guardando...' : finca.id ? 'Guardar cambios' : 'Añadir finca' }}</button>
       </footer>
     </form>
+  </dialog>
+}
+
+@if (insertando) {
+  <dialog appVentana aria-labelledby="titulo-insertar" (close)="insertando = false">
+    <header>
+      <h2 id="titulo-insertar">Tu calendario en tu web</h2>
+      <button class="icono" type="button" aria-label="Cerrar" (click)="insertando = false"><i class="ph ph-x" aria-hidden="true"></i></button>
+    </header>
+    <div class="cuerpo formulario">
+      <p>Copia este código y pégalo en la página donde quieras el calendario. En WordPress, dentro de un bloque «HTML personalizado». Si te lleva la web otra persona, envíaselo.</p>
+      <label class="campo">Código<textarea class="codigo" rows="4" readonly (focus)="$any($event.target).select()">{{ codigo }}</textarea></label>
+      <p class="suave pequeno">Se actualiza solo: al publicar una jornada o llenarse, cambia también en tu web. Tus clientes reservan en otra pestaña.</p>
+    </div>
+    <footer>
+      <a class="boton claro" target="_blank" [href]="direccion">Ver cómo queda</a>
+      <button class="boton" type="button" (click)="copiarCodigo()">Copiar el código</button>
+    </footer>
   </dialog>
 }

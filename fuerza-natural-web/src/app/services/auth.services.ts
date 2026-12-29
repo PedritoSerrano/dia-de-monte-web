@@ -45,7 +45,7 @@ export class AuthService {
     return this.http.post<{ status: string }>(`${this.apiUrl}/reset-password`, datos);
   }
 
-  guardarPerfil(datos: { nombre: string; apellidos: string; telefono: string; nombre_comercial?: string }): Observable<Usuario> {
+  guardarPerfil(datos: { nombre: string; apellidos: string; telefono: string; nombre_comercial?: string; whatsapp?: string }): Observable<Usuario> {
     return this.http.patch<Usuario>(`${this.apiUrl}/mi-perfil`, datos)
       .pipe(tap((user) => localStorage.setItem('user', JSON.stringify(user))));
   }

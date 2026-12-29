@@ -1,0 +1,63 @@
+<main>
+  @if (error) {
+    <p class="nada">{{ error }}</p>
+  } @else if (organizador) {
+    @if (organizador.jornadas.length) {
+      <div class="partes">
+        <section aria-label="Calendario">
+          <header>
+            <h1 aria-live="polite">{{ leer(mes + '-01') | date: "LLLL 'de' y" }}</h1>
+            <button class="icono" type="button" aria-label="Mes anterior" [disabled]="mes <= primero" (click)="cambiarMes(-1)"><i class="ph ph-caret-left" aria-hidden="true"></i></button>
+            <button class="icono" type="button" aria-label="Mes siguiente" [disabled]="mes >= ultimo" (click)="cambiarMes(1)"><i class="ph ph-caret-right" aria-hidden="true"></i></button>
+          </header>
+          <div class="mes">
+            @for (d of semana; track d) { <span class="cabeza" [attr.aria-label]="d">{{ d[0] }}</span> }
+            @for (d of dias; track $index) {
+              @if (d.jornadas[0]; as j) {
+                <button type="button" [class]="d.jornadas.length > 1 ? 'varias' : j.tipo" [class.completa]="!hayPlaza(d.jornadas)" [attr.aria-pressed]="dia === d.dia"
+                  [attr.aria-label]="(leer(d.dia!) | date: 'd \'de\' MMMM') + ', ' + (d.jornadas.length > 1 ? d.jornadas.length + ' jornadas' : (j.tipo | tipoJornada))" (click)="elegir(d.dia!)">{{ leer(d.dia!) | date: 'd' }}</button>
+              } @else {
+                <span>{{ d.dia ? (leer(d.dia) | date: 'd') : '' }}</span>
+              }
+            }
+          </div>
+          <p class="clave">
+            @for (t of tipos; track t) { <span [class]="t">{{ t | tipoJornada }}</span> }
+            @if (hayCompletas) { <span class="llena">Completa</span> }
+          </p>
+        </section>
+
+        <section aria-label="Jornadas">
+          <ul>
+            @for (j of lista; track j.id) {
+              <li>
+                <a target="_blank" [routerLink]="['/finca', j.finca?.id]" [queryParams]="{ jornada: j.id }">
+                  <span>
+                    <b>{{ leer(j.fecha) | date: "EEEE d 'de' MMMM" }}</b>
+                    {{ j.tipo | tipoJornada }} en {{ j.finca?.nombre }}
+                    @if (j.cupo) { <small>{{ j.cupo }}</small> }
+                    <small [class.pocas]="j.plazas_libres > 0 && j.plazas_libres <= 3">{{ plazas(j.plazas_libres) }}</small>
+                  </span>
+                  <span class="precio"><strong>{{ j.precio | number: '1.0-2' }} €</strong><em>{{ j.plazas_libres ? 'Reservar' : 'Ver' }}</em></span>
+                  <span class="solo-lector">(se abre en otra pestaña)</span>
+                </a>
+              </li>
+            } @empty {
+              <li class="nada">Este mes no hay jornadas.</li>
+            }
+          </ul>
+          @if (dia) { <button class="enlace" type="button" (click)="dia = null">Ver todo el mes</button> }
+        </section>
+      </div>
+    } @else {
+      <p class="nada">Ahora mismo no hay jornadas abiertas.</p>
+    }
+
+    <footer>
+      @if (whatsapp) { <a class="boton claro mini" target="_blank" rel="noopener" [href]="whatsapp"><i class="ph ph-whatsapp-logo" aria-hidden="true"></i>Preguntar por WhatsApp</a> }
+      <a class="hecho" target="_blank" [routerLink]="['/organizador', organizador.id]"><span>Reservas con</span><span class="marca" aria-hidden="true"></span><span class="solo-lector">Día de Monte (se abre en otra pestaña)</span></a>
+    </footer>
+  } @else {
+    <div class="hueco"></div>
+  }
+</main>
