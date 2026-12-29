@@ -1,6 +1,6 @@
-# Fuerza Natural: web
+# Día de Monte: web
 
-Web de Fuerza Natural, una plataforma de reservas en fincas cinegéticas. Cualquiera busca una jornada y reserva plaza; quien organiza gestiona sus fincas, sus jornadas y sus clientes.
+Web de Día de Monte, una plataforma de reservas en fincas cinegéticas. Cualquiera busca una jornada y reserva plaza; quien organiza gestiona sus fincas, sus jornadas y sus clientes.
 
 - [API](https://github.com/PedritoSerrano/LaravelAPIPedroSerranoRomero) (Laravel), necesaria para que funcione
 - [App móvil](https://github.com/PedritoSerrano/FuerzaNaturalMobile) para clientes y organizadores (Flutter)

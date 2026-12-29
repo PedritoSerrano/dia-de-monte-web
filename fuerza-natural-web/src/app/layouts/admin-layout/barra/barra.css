@@ -1,7 +1,6 @@
 :host { position: sticky; top: 0; z-index: 20; display: block; }
 header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: var(--cabecera); padding: 0 var(--margen); background: #fff; border-bottom: 1px solid var(--linea); }
-.nombre { display: flex; align-items: center; gap: 12px; justify-self: start; font-size: 18px; letter-spacing: -.01em; text-decoration: none; }
-.nombre b { font-weight: 600; }
+.nombre { display: flex; justify-self: start; }
 nav { display: flex; gap: 30px; height: 100%; }
 nav a { position: relative; display: flex; align-items: center; gap: 6px; font-weight: 500; color: var(--tinta-2); text-decoration: none; }
 nav a:hover { color: var(--tinta); }
@@ -24,4 +23,4 @@ nav i { display: none; }
   nav i { display: block; font-size: 24px; }
   .cuenta { position: absolute; top: 5px; left: calc(50% + 6px); }
 }
-@media (max-width: 480px) { .publica { display: none; } .nombre b { display: none; } }
+@media (max-width: 480px) { .publica { display: none; } .marca { width: 42px; } }

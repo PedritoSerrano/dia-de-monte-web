@@ -36,8 +36,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 button { touch-action: manipulation; }
 :focus-visible { outline: 3px solid var(--tinta); outline-offset: 2px; }
 
-/* El dibujo del logotipo, sin las letras: se recorta del PNG y toma el color del texto. */
-.marca { display: inline-block; flex: none; width: 60px; height: 33px; background: currentColor; mask: url(../public/assets/logoFuerzaNatural.png) -37px -3.4px / 123.4px auto no-repeat; }
+/* La placa de coto y el nombre. Con 42px de ancho queda solo la placa. */
+.marca { display: inline-block; flex: none; width: 172px; height: 30px; background: url(../public/assets/dia-de-monte.svg) left / auto 100% no-repeat; }
 
 .pagina { padding: 36px var(--margen) 56px; max-width: 1520px; margin: 0 auto; }
 .cabecera { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px 32px; margin-bottom: 26px; }

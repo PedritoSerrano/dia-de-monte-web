@@ -26,12 +26,12 @@ export class Cabecera {
 
   poner({ titulo, descripcion, ruta, imagen, datos = [] }: Vista): void {
     const url = this.sitio + ruta;
-    this.title.setTitle(`${titulo} | Fuerza Natural`);
+    this.title.setTitle(`${titulo} | Día de Monte`);
     this.meta.updateTag({ name: 'description', content: descripcion });
     this.meta.updateTag({ name: 'twitter:card', content: 'summary_large_image' });
     const og = {
       title: titulo, description: descripcion, url, image: imagen || `${this.sitio}/assets/ciervo.jpg`,
-      type: 'website', site_name: 'Fuerza Natural', locale: 'es_ES',
+      type: 'website', site_name: 'Día de Monte', locale: 'es_ES',
     };
     for (const [nombre, content] of Object.entries(og)) this.meta.updateTag({ property: `og:${nombre}`, content });
 
@@ -69,7 +69,7 @@ export class CabeceraPorRuta extends TitleStrategy {
   private cabecera = inject(Cabecera);
 
   override updateTitle(estado: RouterStateSnapshot): void {
-    const titulo = (this.buildTitle(estado) ?? 'Fuerza Natural').replace(' | Fuerza Natural', '');
+    const titulo = (this.buildTitle(estado) ?? 'Día de Monte').replace(' | Día de Monte', '');
     this.cabecera.poner({ titulo, descripcion: DESCRIPCION, ruta: estado.url.split(/[?#]/)[0] });
   }
 }

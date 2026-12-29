@@ -30,12 +30,12 @@ import { ActivatedRoute } from '@angular/router';
         <p>No usamos cookies de publicidad ni de medición. Tu navegador guarda tu sesión para no pedirte la contraseña cada vez. Los mapas se descargan del Instituto Geográfico Nacional, que recibe la dirección IP de tu conexión.</p>
       } @else {
         <h1>Condiciones de uso</h1>
-        <h2>Qué hace Fuerza Natural</h2>
+        <h2>Qué hace Día de Monte</h2>
         <p>Pone en contacto a quien organiza jornadas en fincas con quien quiere ir. La jornada la organiza y la presta la finca, que responde de ella y de sus permisos.</p>
         <h2>Reservas</h2>
         <p>Al reservar envías una petición. Solo es firme cuando la finca la confirma, y te avisamos por correo.</p>
         <h2>Pagos</h2>
-        <p>Pagas directamente a la finca, como ella te indique. Fuerza Natural no cobra, no guarda dinero ni pide datos de tarjeta. La factura la emite la finca.</p>
+        <p>Pagas directamente a la finca, como ella te indique. Día de Monte no cobra, no guarda dinero ni pide datos de tarjeta. La factura la emite la finca.</p>
         <h2>Cancelaciones</h2>
         <p>Cada finca decide su plazo y lo ves antes de reservar. Si cancelas dentro de él, la finca te devuelve la señal; después, puede quedársela. Si cancela la finca, tiene que devolverte lo que hayas pagado.</p>
         <h2>Si vas a cazar</h2>
